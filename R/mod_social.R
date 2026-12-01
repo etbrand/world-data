@@ -31,15 +31,16 @@ social_charts <- list(
 mod_social_ui <- function(id) {
   ns <- shiny::NS(id)
   half <- c(sm = 4, md = 8, lg = 8)
-  tile <- function(key, height = NULL) indicator_chart_tile(ns, social_charts, key, height)
+  tile <- function(key, height = NULL) {
+    indicator_chart_tile(ns, social_charts, key, height)
+  }
 
   indicator_page(
     indicator_page_heading(
       ns,
       "Social indicators",
-      "How long people live, how connected they are, family size and where ",
-      "people live, for the countries in the selected region. Data from the ",
-      "World Bank; hover over the charts for details."
+      "Life expectancy, fertility, internet use, and urbanization across countries",
+      "in the region. Data from the World Bank."
     ),
     # Per-country charts: initial height only; they resize to fit their rows
     # (rows_chart_height())
@@ -63,7 +64,13 @@ mod_social_server <- function(id, countries, region = NULL) {
       life = list(
         data = function(cs, h) ranked_latest(cs, h, max_countries = Inf),
         chart = function(d) {
-          lollipop_chart(d, "Years", digits = 1, extremes = ranked_extremes, median = stats::median(d$value))
+          lollipop_chart(
+            d,
+            "Years",
+            digits = 1,
+            extremes = ranked_extremes,
+            median = stats::median(d$value)
+          )
         },
         rows = function(d) nrow(d),
         years = function(d) d$year,
@@ -76,13 +83,21 @@ mod_social_server <- function(id, countries, region = NULL) {
       internet = list(
         data = function(cs, h) change_since(cs, h, max_countries = Inf),
         chart = function(d) {
-          dumbbell_chart(d, "% of population", digits = 0, extremes = ranked_extremes, median = stats::median(d$end))
+          dumbbell_chart(
+            d,
+            "% of population",
+            digits = 0,
+            extremes = ranked_extremes,
+            median = stats::median(d$end)
+          )
         },
         rows = function(d) nrow(d),
         years = function(d) c(d$start_year, d$end_year),
         latest = FALSE,
         per_country = FALSE,
-        note = function(d) ranked_note(nrow(d), median = "the median latest value")
+        note = function(d) {
+          ranked_note(nrow(d), median = "the median latest value")
+        }
       ),
       fertility = list(
         data = function(cs, h) binned_latest(cs, h, width = 0.5),
@@ -104,7 +119,11 @@ mod_social_server <- function(id, countries, region = NULL) {
           }
         },
         rows = function(d) {
-          if (d$kind == "lines") length(unique(d$trends$series$name)) else d$spread$countries
+          if (d$kind == "lines") {
+            length(unique(d$trends$series$name))
+          } else {
+            d$spread$countries
+          }
         },
         years = function(d) {
           if (d$kind == "lines") d$trends$series$year else d$spread$spread$year
@@ -126,7 +145,9 @@ mod_social_server <- function(id, countries, region = NULL) {
     # ranked instead; the urban trend shows a line per region.
     specs$life$regions <- list(
       data = function(rs, h) ranked_latest(rs, h),
-      chart = function(d) lollipop_chart(d, "Years", digits = 1, highlight = world_aggregate_name),
+      chart = function(d) {
+        lollipop_chart(d, "Years", digits = 1, highlight = world_aggregate_name)
+      },
       rows = function(d) regions_shown(d$name),
       years = function(d) d$year,
       latest = TRUE,
@@ -142,7 +163,14 @@ mod_social_server <- function(id, countries, region = NULL) {
     )
     specs$fertility$regions <- list(
       data = function(rs, h) ranked_latest(rs, h),
-      chart = function(d) lollipop_chart(d, "Births per woman", digits = 1, highlight = world_aggregate_name),
+      chart = function(d) {
+        lollipop_chart(
+          d,
+          "Births per woman",
+          digits = 1,
+          highlight = world_aggregate_name
+        )
+      },
       rows = function(d) regions_shown(d$name),
       years = function(d) d$year,
       latest = TRUE,
@@ -150,7 +178,15 @@ mod_social_server <- function(id, countries, region = NULL) {
     )
     specs$urban$regions <- list(
       data = function(rs, h) region_trends(h),
-      chart = function(d) trend_chart(d, "% of population", digits = 1, reference = world_aggregate_name, colors = series_colors),
+      chart = function(d) {
+        trend_chart(
+          d,
+          "% of population",
+          digits = 1,
+          reference = world_aggregate_name,
+          colors = series_colors
+        )
+      },
       rows = function(d) regions_shown(d$series$name),
       years = function(d) c(d$series$year, d$median$year),
       latest = FALSE,
@@ -158,6 +194,13 @@ mod_social_server <- function(id, countries, region = NULL) {
     )
 
     view <- indicator_view(input, region)
-    indicator_charts_server(social_charts, specs, countries, output, session, view)
+    indicator_charts_server(
+      social_charts,
+      specs,
+      countries,
+      output,
+      session,
+      view
+    )
   })
 }

@@ -107,7 +107,7 @@ about_panel <- function() {
           "api",
           paste(
             "Free and open data about the world's economies, which supplies",
-            "the countries, regions and every chart you see here."
+            "the countries, regions, and charts in the dashboard."
           ),
           worldbank_data_url
         )
@@ -124,7 +124,7 @@ about_panel <- function() {
             "Region",
             open = TRUE,
             htmltools::p(
-              "The region menu at the top right chooses which countries the ",
+              "The region selector at the top right chooses which countries the ",
               "At a glance, Social indicators, Economic indicators and Comparisons pages show: ",
               htmltools::strong("World"),
               " for every country, or one of the World Bank's seven regions."
@@ -345,11 +345,10 @@ about_panel <- function() {
           "Countries and territories",
           "earth",
           htmltools::p(
-            "The list is the World Bank's 217 economies, which include some ",
-            "territories, such as Hong Kong and Puerto Rico, as well as ",
-            "countries. Regions and status follow the World Bank's data, with ",
-            "some formal names shortened (e.g. “Korea, Rep.” is ",
-            "South Korea), and aren't a statement by this app."
+            "The list is based on the World Bank's 217 economies, which include ",
+            "territories as well as countries. Regions, names, and status ",
+            "classifications follow the World Bank's data (with some formal names ",
+            "shortened) and do not reflect the views of the developer."
           )
         )
       )

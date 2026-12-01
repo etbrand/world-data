@@ -12,9 +12,9 @@ mod_indicators_ui <- function(id) {
       ns,
       "Comparisons",
       "Pick two World Bank indicators to see how they relate across the ",
-      "countries in the selected region. Each bubble is a country, or for ",
-      "the whole world, one of the World Bank's regions, sized by its ",
-      "population; hover over a bubble for its values."
+      "countries in the region. Each bubble is a country (or for ",
+      "the whole world, one of the World Bank's regions), sized by its ",
+      "population."
     ),
     carbonite::carbon_grid(
       carbonite::carbon_column(
@@ -112,7 +112,8 @@ mod_indicators_server <- function(id, countries, region = NULL) {
         same_indicator_notice(input$x),
         htmltools::tags$style(sprintf(
           "#%s, #%s { visibility: hidden; }",
-          session$ns("chart"), session$ns("caption")
+          session$ns("chart"),
+          session$ns("caption")
         ))
       )
     })
@@ -144,7 +145,9 @@ mod_indicators_server <- function(id, countries, region = NULL) {
     # changes, and a proxy update can't resend its styling (the label
     # formatter is JavaScript), so the axis would lose it.
     axis_scales <- shiny::reactiveVal(NULL)
-    scales_for <- function(x, y) c(isTRUE(wb_indicators[[x]]$log), isTRUE(wb_indicators[[y]]$log))
+    scales_for <- function(x, y) {
+      c(isTRUE(wb_indicators[[x]]$log), isTRUE(wb_indicators[[y]]$log))
+    }
     shiny::observeEvent(list(input$x, input$y), once = TRUE, {
       shiny::req(input$x, input$y)
       axis_scales(scales_for(input$x, input$y))
@@ -201,25 +204,33 @@ mod_indicators_server <- function(id, countries, region = NULL) {
       shiny::req(nrow(d) > 0)
       years <- year_span(c(d$x_year, d$y_year))
 
-      source_caption(if (by_region()) {
-        total <- length(wb_regions)
-        sprintf(
-          paste(
-            "World Bank estimates for %s with figures for both indicators.",
-            "Bubble size shows population. Each region's most recent value is used (%s)."
-          ),
-          if (nrow(d) == total) sprintf("all %d of its regions", total) else sprintf("%d of its %d regions", nrow(d), total),
-          years
-        )
-      } else {
-        sprintf(
-          paste(
-            "%d of %d countries and territories have data for both indicators.",
-            "Bubble size shows population. Each country's most recent value is used (%s)."
-          ),
-          nrow(d), nrow(countries()), years
-        )
-      })
+      source_caption(
+        if (by_region()) {
+          total <- length(wb_regions)
+          sprintf(
+            paste(
+              "World Bank estimates for %s with figures for both indicators.",
+              "Bubble size shows population. Each region's most recent value is used (%s)."
+            ),
+            if (nrow(d) == total) {
+              sprintf("all %d of its regions", total)
+            } else {
+              sprintf("%d of its %d regions", nrow(d), total)
+            },
+            years
+          )
+        } else {
+          sprintf(
+            paste(
+              "%d of %d countries and territories have data for both indicators.",
+              "Bubble size shows population. Each country's most recent value is used (%s)."
+            ),
+            nrow(d),
+            nrow(countries()),
+            years
+          )
+        }
+      )
     })
   })
 }
@@ -245,7 +256,10 @@ same_indicator_notice <- function(key) {
 # (if that request fails), the bubbles are all the smallest size.
 region_bubbles <- function() {
   regions <- region_aggregates(world = FALSE)
-  population <- tryCatch(fetch_wb_indicator("population"), api_error = function(e) NULL)
+  population <- tryCatch(
+    fetch_wb_indicator("population"),
+    api_error = function(e) NULL
+  )
   if (!is.null(population)) {
     regions$population <- population$value[match(regions$iso3, population$iso3)]
   }

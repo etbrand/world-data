@@ -1,11 +1,8 @@
 ui <- function() {
   shiny::addResourcePath("www", system.file("www", package = "worlddata"))
   carbonite::carbon_page(
-    # The mark before the name (carbon_page() puts the title inside the
-    # header's name link as-is)
-    title = htmltools::tagList(app_logo(), "World Data Dashboard"),
-    # The region applies to every tab of the Countries page, so it lives in
-    # the header, with "World" set apart from the regions
+    title = "World Data Dashboard",
+    logo = app_logo(),
     header_content = carbonite::carbon_select(
       inputId = "region",
       choices = region_choices,
@@ -15,7 +12,6 @@ ui <- function() {
       class = "header-region"
     ),
     sidebar = carbonite::carbon_sidebar(
-      # The route stays "countries" so existing links keep working
       carbonite::carbon_nav_item(
         "at-a-glance",
         "At a glance",
@@ -44,15 +40,9 @@ ui <- function() {
     ),
     carbonite::carbon_panel(
       "at-a-glance",
-      # carbon_page() only accepts panels; Shiny moves this into <head>.
-      # Assets go through the "www/" resource path registered above: Shiny
-      # only serves the www folder at the site root when it's started on the
-      # app's folder (shiny::runApp()), not from an app object or an IDE.
       htmltools::tags$head(
-        # Bump `v` when styles.css changes, or browsers may keep using an
-        # old cached copy
         htmltools::tags$link(rel = "stylesheet", href = "www/styles.css?v=18"),
-        # Bump `v` when the icon changes; browsers cache favicons aggressively
+        # Bump `v` when the icon changes
         htmltools::tags$link(
           rel = "shortcut icon",
           href = "www/favicon.svg?v=6"
@@ -74,9 +64,8 @@ ui <- function() {
           page_heading(
             "At a glance",
             paste(
-              "Headline figures for the selected region, a table of every",
-              "country and territory, where you can open each one's profile,",
-              "and the official languages they share."
+              "Headline figures for the region, a table of countries and territories,",
+              "and a word cloud of official languages."
             )
           )
         )
