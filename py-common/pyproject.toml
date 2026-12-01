@@ -1,0 +1,23 @@
+[project]
+name = "worlddata-core"
+version = "0.0.1"
+description = "World Data Dashboard's data layer for its Python versions: the World Bank, Wikidata and Wikipedia clients, caching, and the app's shared text"
+requires-python = ">=3.10"
+dependencies = [
+    "httpx>=0.27",
+    "pandas>=2.0",
+    "platformdirs>=4.0",
+]
+
+[dependency-groups]
+dev = ["pytest>=8"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["worlddata_core"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

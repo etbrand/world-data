@@ -1,0 +1,4 @@
+# LF line endings in every checkout, Windows included: r-shiny/manifest.json
+# records each file's checksum, which must match what CI (Linux) and Posit
+# Connect Cloud check out.
+* text=auto eol=lf
