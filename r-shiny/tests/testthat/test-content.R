@@ -1,3 +1,17 @@
+test_that("Shiny's autoload of R/ is off, so the app starts", {
+  # runApp() on the app folder first sources R/ as plain scripts
+  # (shiny::loadSupport()), before app.R loads the package; R/aaa_content.R
+  # can only read inst/content.json once it has, so R/_disable_autoload.R
+  # turns that step off. Run just that step (building the whole app would
+  # run app.R's load_all() again, replacing the namespace other tests mock).
+  app_dir <- normalizePath(test_path("..", ".."))
+  expect_true(file.exists(file.path(app_dir, "R", "_disable_autoload.R")))
+  env <- new.env()
+  expect_no_error(shiny::loadSupport(app_dir, renv = env, globalrenv = NULL))
+  # Nothing was sourced
+  expect_false(exists("content", envir = env, inherits = FALSE))
+})
+
 test_that("regions come from content.json, in its order", {
   expect_equal(world_region, "World")
   expect_equal(names(wb_regions), c("EAS", "ECS", "LCN", "MEA", "NAC", "SAS", "SSF"))

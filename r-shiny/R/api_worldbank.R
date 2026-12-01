@@ -9,84 +9,11 @@
 worldbank_api_url <- "https://api.worldbank.org/v2"
 worldbank_api_name <- "the World Bank API"
 
-# Indicators offered in the app. `log` puts the axis on a log scale, for
-# indicators that span several orders of magnitude.
-wb_indicators <- list(
-  gdp_per_capita = list(
-    id = "NY.GDP.PCAP.CD",
-    label = "GDP per capita (US$)",
-    log = TRUE
-  ),
-  life_expectancy = list(
-    id = "SP.DYN.LE00.IN",
-    label = "Life expectancy (years)",
-    log = FALSE
-  ),
-  internet = list(
-    id = "IT.NET.USER.ZS",
-    label = "Internet users (% of population)",
-    log = FALSE
-  ),
-  urban = list(
-    id = "SP.URB.TOTL.IN.ZS",
-    label = "Urban population (%)",
-    log = FALSE
-  ),
-  co2_per_capita = list(
-    id = "EN.GHG.CO2.PC.CE.AR5",
-    label = "CO₂ emissions per person (tonnes)",
-    log = TRUE
-  ),
-  fertility = list(
-    id = "SP.DYN.TFRT.IN",
-    label = "Fertility rate (births per woman)",
-    log = FALSE
-  ),
-  unemployment = list(
-    id = "SL.UEM.TOTL.ZS",
-    label = "Unemployment (% of labor force)",
-    log = FALSE
-  ),
-  # Economic indicators page only: `scatter = FALSE` leaves them out of the
-  # Indicators scatter, where yearly swings or a country's size say little
-  gdp = list(
-    id = "NY.GDP.MKTP.CD",
-    label = "GDP (US$)",
-    log = TRUE,
-    scatter = FALSE
-  ),
-  gdp_growth = list(
-    id = "NY.GDP.MKTP.KD.ZG",
-    label = "GDP growth (annual %)",
-    log = FALSE,
-    scatter = FALSE
-  ),
-  inflation = list(
-    id = "FP.CPI.TOTL.ZG",
-    label = "Inflation, consumer prices (annual %)",
-    log = FALSE,
-    scatter = FALSE
-  ),
-  # Columns of the country list (fetch_wb_countries())
-  population = list(
-    id = "SP.POP.TOTL",
-    label = "Population",
-    log = TRUE,
-    scatter = FALSE
-  ),
-  area = list(
-    id = "AG.SRF.TOTL.K2",
-    label = "Surface area (km²)",
-    log = TRUE,
-    scatter = FALSE
-  ),
-  gini = list(
-    id = "SI.POV.GINI",
-    label = "Gini index",
-    log = FALSE,
-    scatter = FALSE
-  )
-)
+# Indicators the app uses, by key: id (the World Bank's code), label, log (a
+# log-scale axis, for indicators spanning orders of magnitude) and, for
+# those left out of the Comparisons selects, scatter = FALSE. From the text
+# shared with the Python versions (shared/content.json, R/aaa_content.R).
+wb_indicators <- content$indicators
 
 # Named vector for the scatter's select inputs: label = key
 wb_indicator_choices <- function() {
@@ -134,18 +61,32 @@ fetch_wb_indicator <- function(key) {
   }
 
   cached(paste("worldbank", indicator$id), cache = wb_cache, function() {
-    as_api_error(
+    # mrnev = most recent non-empty value per country: ~270 countries and
+    # aggregates. But for some indicators (GDP) the API ignores it when
+    # per_page is 1000, returning aggregates' whole history (~17,500 rows
+    # over 18 pages, so the world's figure was never fetched); with bigger
+    # pages it doesn't. Ask for big pages, fetch any further ones, and keep
+    # each country's latest value either way.
+    request_page <- function(page) {
       httr2::request(worldbank_api_url) |>
         httr2::req_url_path_append("country", "all", "indicator", indicator$id) |>
-        # mrnev = most recent non-empty value per country; ~270 countries and
-        # aggregates fit on one page
-        httr2::req_url_query(format = "json", mrnev = 1, per_page = 1000) |>
-        perform_json(worldbank_api_name) |>
-        parse_wb_indicator(),
-      wb_unreadable_message
-    )
+        httr2::req_url_query(format = "json", mrnev = 1, per_page = 20000, page = page) |>
+        perform_json(worldbank_api_name, timeout = worldbank_timeout)
+    }
+
+    as_api_error({
+      first <- request_page(1)
+      pages <- c(list(first), lapply(seq_len(max(0, wb_page_count(first) - 1)) + 1, request_page))
+      out <- latest_values(do.call(rbind, lapply(pages, parse_wb_indicator)))
+      rownames(out) <- NULL
+      out
+    }, wb_unreadable_message)
   })
 }
+
+# Seconds to wait for a World Bank response: a request the API hasn't
+# answered recently can take over 10 seconds
+worldbank_timeout <- 30
 
 # For a World Bank response in a shape the app can't read
 wb_unreadable_message <- "The World Bank API sent data the app couldn't read. Try again later."
@@ -170,7 +111,7 @@ fetch_wb_history <- function(key, start = 2000, end = as.integer(format(Sys.Date
           per_page = 20000,
           page = page
         ) |>
-        perform_json(worldbank_api_name)
+        perform_json(worldbank_api_name, timeout = worldbank_timeout)
     }
 
     as_api_error({

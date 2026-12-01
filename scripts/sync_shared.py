@@ -16,10 +16,16 @@ SHARED = ROOT / "shared"
 
 # Each shared file or folder, and where each app keeps its copy
 TARGETS = {
+    # The Python apps read it through worlddata_core.content
     "content.json": [
         "r-shiny/inst/content.json",
-        "py-shiny/worlddata/content.json",
-        "py-dash/worlddata/content.json",
+        "py-common/worlddata_core/content.json",
+    ],
+    # The Python versions' chart script (Plotly); R draws with ECharts
+    "js": [
+        "py-shiny/www/js",
+        # Dash loads every script in assets/
+        "py-dash/assets/js",
     ],
     "www": [
         "r-shiny/www",

@@ -3023,7 +3023,7 @@
       "checksum": "882809517ede0b732aa46fe3849bc25b"
     },
     ".Rprofile": {
-      "checksum": "ccd7b30a4f746d32adb74ff014bbbdf2"
+      "checksum": "681fc2013381be5c4453c79c2e4648de"
     },
     "app.R": {
       "checksum": "7bb197f225e475e74f7e24316656bbac"
@@ -3032,16 +3032,19 @@
       "checksum": "95577cb869fe5cc857ccb87bb801b415"
     },
     "inst/content.json": {
-      "checksum": "ee49925bbe24331361f39bdb0ab0352e"
+      "checksum": "0d318fe74f26ba5283d700663f5e8cf8"
+    },
+    "R/_disable_autoload.R": {
+      "checksum": "46efa21ac010b1654f44896fa919434f"
     },
     "R/aaa_content.R": {
-      "checksum": "f2f849746277d39dfc9bed582d411060"
+      "checksum": "0148ad63efc4879f95ed0b858ae84909"
     },
     "R/about.R": {
       "checksum": "27605171280d2c559ca680a619aa5d87"
     },
     "R/api_countries.R": {
-      "checksum": "caa15d125333bf49e6868c8996235cbd"
+      "checksum": "c266a0c13dbd9a6176f83e124957ca6f"
     },
     "R/api_utils.R": {
       "checksum": "dcbdfe4df358e7be5111b8d489101190"
@@ -3053,16 +3056,16 @@
       "checksum": "20068b91606b42344cce40eb7c0dbd03"
     },
     "R/api_worldbank.R": {
-      "checksum": "e118b4d6bb8cce8b969080991a2bbd98"
+      "checksum": "d37f54d02a8752413e907bb383fd0dad"
     },
     "R/country_profile.R": {
-      "checksum": "bd1165f95e94b9858217832db995225a"
+      "checksum": "ba3b66f237c218e41c360d866eaf54cf"
     },
     "R/economic.R": {
       "checksum": "1320d44a8db86bd97be8658e8cc611f4"
     },
     "R/glance.R": {
-      "checksum": "c67c29f8a276da47ab5affb58c09f293"
+      "checksum": "ef66677e235bcd358e8868ce7a63b81f"
     },
     "R/indicator_page.R": {
       "checksum": "fb09f57bd644cbd5829e24c459eaf2c6"
@@ -3080,7 +3083,7 @@
       "checksum": "a1292ac8fc68e2fd7b8472ff14a8f419"
     },
     "R/mod_social.R": {
-      "checksum": "36e96d3667e477204b90aab611e72252"
+      "checksum": "f874bc22a6385916c74a6a8602222a32"
     },
     "R/plots.R": {
       "checksum": "77389592fd607568f072430521a587c3"
@@ -3095,16 +3098,16 @@
       "checksum": "114e4455d804988bf0d17f26d16020c8"
     },
     "R/server.R": {
-      "checksum": "a72cff24f05b1c6ed8c84ece8fe7fdf9"
+      "checksum": "77902cf49c308e1d71005462f832b3cd"
     },
     "R/social.R": {
       "checksum": "89d7ba86b4e2b1f57dc14950b33da83b"
     },
     "R/table_details.R": {
-      "checksum": "114046e1a79f43e771d6ba6f57e70757"
+      "checksum": "361478acbc9516ccfb431b406691dfa1"
     },
     "R/ui.R": {
-      "checksum": "a3b21c3cde12c0a7a99054d1f93ec941"
+      "checksum": "648156730ab99d98aa156e628cda219e"
     },
     "R/utils.R": {
       "checksum": "5da140594253a9dd1b4056a90cf0c178"
@@ -3137,10 +3140,10 @@
       "checksum": "2c092ecfebeb16a686e08e374945a5d6"
     },
     "tests/testthat/test-api_worldbank.R": {
-      "checksum": "b876aabff150c51aa54e5e16eb566310"
+      "checksum": "be46a028d41bf161392cf365fad97ba6"
     },
     "tests/testthat/test-content.R": {
-      "checksum": "602c80b147075abefc15c5649e8aaeb3"
+      "checksum": "ffe879513c512e00903324756029c762"
     },
     "tests/testthat/test-data_status.R": {
       "checksum": "af079226d9d1a2a8b986f691992d873e"
@@ -3173,7 +3176,7 @@
       "checksum": "502ecf0be431c7cd73e166e4f871069f"
     },
     "www/styles.css": {
-      "checksum": "08ef02543dd56aebe84ef46fa0418e36"
+      "checksum": "1651a52e7f60dad4b38250f00fb23181"
     }
   },
   "users": null

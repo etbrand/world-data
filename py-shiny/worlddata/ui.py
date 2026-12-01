@@ -1,5 +1,5 @@
 """The page shell: header with the Region select, side navigation, and a
-panel per page with its heading. The pages' content comes in later steps."""
+panel per page with its heading and, for the pages ported so far, content."""
 
 from htmltools import Tag, tags
 
@@ -7,9 +7,17 @@ import shiny_carbonite as sc
 from shiny import ui
 
 from .content import APP_TITLE, PAGES, REGION_CHOICES, WORLD_REGION
+from .glance import glance_ui
+from .social import social_ui
+
+# Each ported page's content below its heading, by route
+PAGE_CONTENT = {
+    "at-a-glance": lambda: [glance_ui("glance")],
+    "social": lambda: [social_ui("social")],
+}
 
 # Bump `v` when styles.css or the icon changes, or browsers keep old copies
-STYLES = "www/styles.css?v=18"
+STYLES = "www/styles.css?v=19"
 FAVICON = "www/favicon.svg?v=6"
 
 
@@ -37,7 +45,10 @@ def app_ui() -> Tag:
             tags.link(rel="icon", type="image/svg+xml", href=FAVICON),
             tags.link(rel="apple-touch-icon", href="www/apple-touch-icon.png?v=6"),
         ),
-        *[sc.carbon_panel(page["route"], page_heading(page["title"], page["lead"])) for page in PAGES],
+        *[
+            sc.carbon_panel(page["route"], page_heading(page["title"], page["lead"]), *PAGE_CONTENT.get(page["route"], list)())
+            for page in PAGES
+        ],
         title=APP_TITLE,
         # The app's mark, the same drawing as the favicon
         logo=tags.img(src=FAVICON, width="20", height="20", alt=""),

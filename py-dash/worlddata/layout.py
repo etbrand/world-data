@@ -6,9 +6,13 @@ import dash
 import dash_carbonite as dc
 from dash import html
 
+from . import glance, social
 from .content import APP_TITLE, PAGES, REGION_CHOICES, WORLD_REGION
 
 FAVICON = "/assets/favicon.svg"
+
+# Each ported page's content below its heading, by route
+PAGE_CONTENT = {"at-a-glance": glance.content, "social": social.content}
 
 
 def path(route: str) -> str:
@@ -55,7 +59,7 @@ def register_pages() -> None:
             title=APP_TITLE,
             icon=page["icon"],
             order=order,
-            layout=page_heading(page["title"], page["lead"]),
+            layout=[page_heading(page["title"], page["lead"]), *PAGE_CONTENT.get(page["route"], list)()],
         )
 
 

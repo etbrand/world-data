@@ -77,7 +77,7 @@ fetch_wb_countries <- function() {
   body <- httr2::request(worldbank_api_url) |>
     httr2::req_url_path_append("country") |>
     httr2::req_url_query(format = "json", per_page = 1000) |>
-    perform_json(worldbank_api_name)
+    perform_json(worldbank_api_name, timeout = worldbank_timeout)
 
   countries <- as_api_error(parse_wb_countries(body), wb_unreadable_message)
   latest <- function(key) {
@@ -115,40 +115,8 @@ parse_wb_countries <- function(body) {
 
 # The World Bank uses formal names for some economies ("Korea, Rep."), which
 # are long on chart axes and sort oddly. Their common English names, by
-# ISO3 code:
-common_names <- c(
-  BHS = "Bahamas",
-  BRN = "Brunei",
-  CIV = "Côte d'Ivoire",
-  COD = "DR Congo",
-  COG = "Republic of the Congo",
-  CUW = "Curaçao",
-  EGY = "Egypt",
-  FSM = "Micronesia",
-  GMB = "Gambia",
-  HKG = "Hong Kong",
-  IRN = "Iran",
-  KGZ = "Kyrgyzstan",
-  KNA = "Saint Kitts and Nevis",
-  KOR = "South Korea",
-  LAO = "Laos",
-  LCA = "Saint Lucia",
-  MAC = "Macao",
-  MAF = "Saint Martin",
-  PRI = "Puerto Rico",
-  PRK = "North Korea",
-  RUS = "Russia",
-  SOM = "Somalia",
-  SVK = "Slovakia",
-  SXM = "Sint Maarten",
-  SYR = "Syria",
-  TUR = "Türkiye",
-  VCT = "Saint Vincent and the Grenadines",
-  VEN = "Venezuela",
-  VIR = "U.S. Virgin Islands",
-  VNM = "Vietnam",
-  YEM = "Yemen"
-)
+# ISO3 code, from the text shared with the Python versions:
+common_names <- unlist(content$country_names)
 
 display_name <- function(iso3, name) {
   common <- unname(common_names[iso3])

@@ -4,17 +4,25 @@ version = "0.0.1"
 description = "World Data Dashboard: the carbonite demo app, in Shiny for Python"
 requires-python = ">=3.10"
 dependencies = [
+    "plotly>=5",
     "shiny>=1.0",
     "shiny-carbonite",
+    "worlddata-core",
 ]
 
 [dependency-groups]
-dev = ["pytest>=8"]
+dev = [
+    "playwright>=1.40",
+    "pytest>=8",
+]
 
 # Until shiny-carbonite is on PyPI: the local checkout of the carbonite
 # monorepo, next to this repo
 [tool.uv.sources]
 shiny-carbonite = { path = "../../carbonite/py-shiny", editable = true }
+
+# The data layer shared with the other Python version, from this repository
+worlddata-core = { path = "../py-common", editable = true }
 
 [tool.uv]
 package = false

@@ -1,0 +1,25 @@
+name: py-common tests
+
+# The Python versions' shared data layer. (The apps themselves need the
+# carbonite packages, which aren't on PyPI yet.)
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "py-common/**"
+      - "shared/**"
+      - ".github/workflows/py-common-tests.yml"
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: py-common
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v6
+
+      - name: Run the tests
+        run: uv run --python 3.12 pytest

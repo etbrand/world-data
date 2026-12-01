@@ -1,12 +1,5 @@
-column_labels <- c(
-  name = "Name",
-  capital = "Capital",
-  population = "Population",
-  area = "Area (km²)",
-  languages = "Languages",
-  gini = "Gini index",
-  flag = "Flag"
-)
+# The country table's column headings, by column (shared/content.json)
+column_labels <- unlist(content$glance$columns)
 
 missing_label <- "—"
 
@@ -72,7 +65,7 @@ table_columns <- function(col_names) {
       # An icon button after each country's name opens its profile
       # (input$table_cell_click)
       action_icon = if (col == "name") "launch",
-      action_label = "Open profile"
+      action_label = content$profile$open
     )
   })
 }
@@ -153,7 +146,7 @@ server <- function(input, output, session) {
       sortable = TRUE,
       toolbar = carbonite::carbon_table_toolbar(
         search = TRUE,
-        search_placeholder = "Search countries"
+        search_placeholder = content$glance$search_placeholder
       ),
       # The pagination bar includes the rows-per-page select. Keep the
       # user's choice when the table re-renders (columns, region).

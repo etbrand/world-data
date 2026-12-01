@@ -23,7 +23,7 @@ glance_callouts <- function(region, countries, all_countries, gdp, life, populat
 
 countries_callout <- function(world, countries, all_countries) {
   list(
-    label = "Countries and territories",
+    label = content$glance$callouts$countries,
     value = format(nrow(countries), big.mark = ","),
     note = if (world) {
       sprintf("Across the World Bank's %d regions", length(wb_regions))
@@ -42,7 +42,7 @@ population_callout <- function(world, countries, all_countries, population) {
   amount <- format_compact(total)
 
   list(
-    label = "Population",
+    label = content$glance$callouts$population,
     value = amount$value,
     unit = amount$unit,
     note = join_notes(
@@ -58,7 +58,7 @@ population_callout <- function(world, countries, all_countries, population) {
 # The region's GDP is the World Bank's figure for the region as a whole
 # (its aggregate), so countries without a figure are still estimated
 economy_callout <- function(world, region, countries, gdp) {
-  label <- "Economy (GDP)"
+  label <- content$glance$callouts$economy
   if (inherits(gdp, "api_error")) {
     return(unavailable_callout(label))
   }
@@ -90,7 +90,7 @@ economy_callout <- function(world, region, countries, gdp) {
 # The World Bank's life expectancy for the region as a whole, weighted by
 # population, next to the world's; for the world, the highest country
 life_callout <- function(world, region, all_countries, life) {
-  label <- "Life expectancy"
+  label <- content$glance$callouts$life
   if (inherits(life, "api_error")) {
     return(unavailable_callout(label))
   }

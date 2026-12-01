@@ -1,32 +1,9 @@
 # Social indicators page: four World Bank indicators for the countries in the
 # selected region, each with the chart type that fits its question.
 
-social_charts <- list(
-  life = list(
-    indicator = "life_expectancy",
-    title = "Life expectancy",
-    question = "Where do people live longest?",
-    icon = "health-cross"
-  ),
-  internet = list(
-    indicator = "internet",
-    title = "Internet use",
-    question = "How has internet use grown since 2000?",
-    icon = "wifi"
-  ),
-  fertility = list(
-    indicator = "fertility",
-    title = "Fertility rate",
-    question = "How many children do women have, across the region?",
-    icon = "chart--histogram"
-  ),
-  urban = list(
-    indicator = "urban",
-    title = "Urban population",
-    question = "How quickly are people moving to cities?",
-    icon = "building"
-  )
-)
+# Each chart's indicator, title, question and icon, from the text shared with
+# the Python versions (shared/content.json)
+social_charts <- content$charts$social
 
 mod_social_ui <- function(id) {
   ns <- shiny::NS(id)

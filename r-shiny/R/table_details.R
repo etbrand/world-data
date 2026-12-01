@@ -4,14 +4,11 @@
 # `summary` is one row of fetch_wikipedia_summaries(), or NULL if Wikipedia
 # couldn't be reached. `name` is the country's name, for messages.
 wikipedia_details <- function(summary, name) {
+  text <- content$wikipedia
   if (is.null(summary) || is.na(summary$extract)) {
     return(htmltools::div(
       class = "wiki-details wiki-details--empty cds--type-body-01",
-      if (is.null(summary)) {
-        "The Wikipedia summary couldn't be loaded. Try again later."
-      } else {
-        sprintf("No Wikipedia summary is available for %s.", name)
-      }
+      if (is.null(summary)) text$unavailable else gsub("{name}", name, text$missing, fixed = TRUE)
     ))
   }
 
@@ -27,10 +24,10 @@ wikipedia_details <- function(summary, name) {
           href = summary$url,
           target = "_blank",
           rel = "noopener noreferrer",
-          htmltools::span("Read more on Wikipedia"),
-          carbonite::carbon_icon("launch", title = "Opens in a new tab")
+          htmltools::span(text$read_more),
+          carbonite::carbon_icon("launch", title = text$new_tab)
         ),
-        htmltools::span("· Text from Wikipedia, CC BY-SA 4.0")
+        htmltools::span(text$credit)
       )
     )
   )

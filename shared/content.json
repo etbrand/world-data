@@ -17,6 +17,117 @@
       { "code": "SSF", "name": "Sub-Saharan Africa", "short": "Sub-Saharan Africa" }
     ]
   },
+  "indicators": {
+    "_comment": "World Bank indicators the app uses, by key. `id` is the World Bank's code; `log` puts a chart axis on a log scale, for indicators that span several orders of magnitude; `scatter: false` leaves one out of the Comparisons page's selects (the Economic page's, where yearly swings or a country's size say little, and the country list's columns).",
+    "gdp_per_capita": { "id": "NY.GDP.PCAP.CD", "label": "GDP per capita (US$)", "log": true },
+    "life_expectancy": { "id": "SP.DYN.LE00.IN", "label": "Life expectancy (years)", "log": false },
+    "internet": { "id": "IT.NET.USER.ZS", "label": "Internet users (% of population)", "log": false },
+    "urban": { "id": "SP.URB.TOTL.IN.ZS", "label": "Urban population (%)", "log": false },
+    "co2_per_capita": { "id": "EN.GHG.CO2.PC.CE.AR5", "label": "CO₂ emissions per person (tonnes)", "log": true },
+    "fertility": { "id": "SP.DYN.TFRT.IN", "label": "Fertility rate (births per woman)", "log": false },
+    "unemployment": { "id": "SL.UEM.TOTL.ZS", "label": "Unemployment (% of labor force)", "log": false },
+    "gdp": { "id": "NY.GDP.MKTP.CD", "label": "GDP (US$)", "log": true, "scatter": false },
+    "gdp_growth": { "id": "NY.GDP.MKTP.KD.ZG", "label": "GDP growth (annual %)", "log": false, "scatter": false },
+    "inflation": { "id": "FP.CPI.TOTL.ZG", "label": "Inflation, consumer prices (annual %)", "log": false, "scatter": false },
+    "population": { "id": "SP.POP.TOTL", "label": "Population", "log": true, "scatter": false },
+    "area": { "id": "AG.SRF.TOTL.K2", "label": "Surface area (km²)", "log": true, "scatter": false },
+    "gini": { "id": "SI.POV.GINI", "label": "Gini index", "log": false, "scatter": false }
+  },
+  "glance": {
+    "_comment": "The At a glance page: its two tabs, the country table's columns (`name` is always first; the others are the column picker's choices, in order, with `selected` shown at first), and the four callouts' labels.",
+    "tabs": {
+      "country_list": { "label": "Country list", "icon": "table" },
+      "languages": { "label": "Languages", "icon": "language" }
+    },
+    "columns": {
+      "name": "Name",
+      "capital": "Capital",
+      "population": "Population",
+      "area": "Area (km²)",
+      "languages": "Languages",
+      "gini": "Gini index",
+      "flag": "Flag"
+    },
+    "column_picker": {
+      "label": "Table columns",
+      "choices": { "capital": "Capital", "population": "Population", "area": "Area", "languages": "Languages", "gini": "Gini index", "flag": "Flag" },
+      "selected": ["capital", "population", "gini", "flag"]
+    },
+    "callouts": {
+      "countries": "Countries and territories",
+      "population": "Population",
+      "economy": "Economy (GDP)",
+      "life": "Life expectancy"
+    },
+    "search_placeholder": "Search countries"
+  },
+  "profile": {
+    "_comment": "A country's profile (a modal opened from the country table): its labels and key facts' names. `open` labels the table's button that opens it.",
+    "label": "Country profile",
+    "open": "Open profile",
+    "facts_heading": "Key facts",
+    "overview": "Overview",
+    "close": "Close",
+    "facts": {
+      "region": "Region",
+      "capital": "Capital",
+      "population": "Population",
+      "area": "Area",
+      "languages": "Languages",
+      "gini": "Gini index"
+    }
+  },
+  "wikipedia": {
+    "_comment": "A country's Wikipedia summary, in the table's expanded rows and the profile. {name} is the country's name.",
+    "unavailable": "The Wikipedia summary couldn't be loaded. Try again later.",
+    "missing": "No Wikipedia summary is available for {name}.",
+    "read_more": "Read more on Wikipedia",
+    "new_tab": "Opens in a new tab",
+    "credit": "· Text from Wikipedia, CC BY-SA 4.0"
+  },
+  "charts": {
+    "_comment": "Each chart tile: the indicator it shows (a key of `indicators`), its title, the question it answers, and its Carbon icon, by page and chart key.",
+    "social": {
+      "life": { "indicator": "life_expectancy", "title": "Life expectancy", "question": "Where do people live longest?", "icon": "health-cross" },
+      "internet": { "indicator": "internet", "title": "Internet use", "question": "How has internet use grown since 2000?", "icon": "wifi" },
+      "fertility": { "indicator": "fertility", "title": "Fertility rate", "question": "How many children do women have, across the region?", "icon": "chart--histogram" },
+      "urban": { "indicator": "urban", "title": "Urban population", "question": "How quickly are people moving to cities?", "icon": "building" }
+    }
+  },
+  "country_names": {
+    "_comment": "Common English names, by ISO3 code, for economies the World Bank lists under a formal name (\"Korea, Rep.\"), which is long on chart axes and sorts oddly.",
+    "BHS": "Bahamas",
+    "BRN": "Brunei",
+    "CIV": "Côte d'Ivoire",
+    "COD": "DR Congo",
+    "COG": "Republic of the Congo",
+    "CUW": "Curaçao",
+    "EGY": "Egypt",
+    "FSM": "Micronesia",
+    "GMB": "Gambia",
+    "HKG": "Hong Kong",
+    "IRN": "Iran",
+    "KGZ": "Kyrgyzstan",
+    "KNA": "Saint Kitts and Nevis",
+    "KOR": "South Korea",
+    "LAO": "Laos",
+    "LCA": "Saint Lucia",
+    "MAC": "Macao",
+    "MAF": "Saint Martin",
+    "PRI": "Puerto Rico",
+    "PRK": "North Korea",
+    "RUS": "Russia",
+    "SOM": "Somalia",
+    "SVK": "Slovakia",
+    "SXM": "Sint Maarten",
+    "SYR": "Syria",
+    "TUR": "Türkiye",
+    "VCT": "Saint Vincent and the Grenadines",
+    "VEN": "Venezuela",
+    "VIR": "U.S. Virgin Islands",
+    "VNM": "Vietnam",
+    "YEM": "Yemen"
+  },
   "pages": [
     {
       "route": "at-a-glance",

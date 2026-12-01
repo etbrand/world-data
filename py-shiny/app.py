@@ -2,13 +2,28 @@
 
 from pathlib import Path
 
-from shiny import App, Inputs, Outputs, Session
+from shiny import App, Inputs, Outputs, Session, reactive, req
 
+from worlddata.glance import glance_server
+from worlddata.social import social_server
 from worlddata.ui import app_ui
+from worlddata_core.countries import fetch_data
+from worlddata_core.errors import ApiError
 
 
 def server(input: Inputs, output: Outputs, session: Session) -> None:
-    pass
+    @reactive.calc
+    def countries():
+        """The region's countries. While they can't be loaded, whatever
+        depends on them stops quietly (the pages' charts stay empty)."""
+        req(input.region())
+        try:
+            return fetch_data(input.region())
+        except ApiError:
+            req(False)
+
+    glance_server("glance", countries=countries, region=input.region)
+    social_server("social", countries=countries)
 
 
 # Static files at www/, the path the R version uses

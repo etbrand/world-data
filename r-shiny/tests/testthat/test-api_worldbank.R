@@ -48,7 +48,7 @@ test_that("an indicator is requested for all countries, most recent value, and c
   calls <- 0
   httr2::local_mocked_responses(function(req) {
     calls <<- calls + 1
-    expect_match(req$url, "/v2/country/all/indicator/NY.GDP.PCAP.CD\\?format=json&mrnev=1&per_page=1000")
+    expect_match(req$url, "/v2/country/all/indicator/NY.GDP.PCAP.CD\\?format=json&mrnev=1&per_page=20000&page=1")
     httr2::response_json(body = wb_body)
   })
 
@@ -57,6 +57,34 @@ test_that("an indicator is requested for all countries, most recent value, and c
 
   expect_equal(nrow(out), 2)
   expect_equal(calls, 1)
+})
+
+test_that("an indicator keeps each country's latest value across pages", {
+  local_empty_cache()
+  # As the API does for GDP: an aggregate's whole history despite mrnev, and
+  # the world on a later page
+  httr2::local_mocked_responses(function(req) {
+    if (grepl("page=1$", req$url)) {
+      httr2::response_json(body = list(
+        list(page = 1, pages = 2),
+        list(
+          list(countryiso3code = "AFE", date = "2025", value = 1.3e12),
+          list(countryiso3code = "AFE", date = "1990", value = 2.5e11),
+          list(countryiso3code = "IND", date = "2025", value = 3.9e12)
+        )
+      ))
+    } else {
+      httr2::response_json(body = list(
+        list(page = 2, pages = 2),
+        list(list(countryiso3code = "WLD", date = "2025", value = 1.18e14))
+      ))
+    }
+  })
+  out <- fetch_wb_indicator("gdp")
+
+  expect_setequal(out$iso3, c("AFE", "IND", "WLD"))
+  expect_equal(out$year[out$iso3 == "AFE"], 2025L)
+  expect_equal(out$value[out$iso3 == "WLD"], 1.18e14)
 })
 
 test_that("unknown indicators are rejected without a request", {

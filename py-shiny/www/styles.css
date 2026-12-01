@@ -171,6 +171,22 @@ p.with-icon {
   color: var(--cds-text-helper, #a8a8a8);
 }
 
+/* The Python versions' language word cloud (R draws it with ECharts): words
+   in a centred, wrapping row. Each word's font size comes from the data, so
+   it's inline rather than a type token; its color is a light-dark() pair,
+   which follows the system's setting as the app's theme does. */
+.language-cloud {
+  color-scheme: light dark;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: var(--cds-spacing-03, 0.5rem) var(--cds-spacing-05, 1rem);
+  max-width: 64rem;
+  margin-inline: auto;
+  line-height: 1.1;
+}
+
 /* "Table columns" sits spacing-06 above the table it controls */
 .country-list-columns {
   margin-bottom: var(--cds-spacing-06, 1.5rem);

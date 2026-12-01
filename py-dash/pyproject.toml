@@ -6,6 +6,7 @@ requires-python = ">=3.10"
 dependencies = [
     "dash>=4",
     "dash-carbonite",
+    "worlddata-core",
 ]
 
 [dependency-groups]
@@ -15,6 +16,9 @@ dev = ["pytest>=8"]
 # monorepo, next to this repo (built with `npm run build` in its py-dash/)
 [tool.uv.sources]
 dash-carbonite = { path = "../../carbonite/py-dash", editable = true }
+
+# The data layer shared with the other Python version, from this repository
+worlddata-core = { path = "../py-common", editable = true }
 
 [tool.uv]
 package = false

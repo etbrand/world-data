@@ -8,12 +8,24 @@
 # This version's framework, for {framework} in the text
 content_framework <- "Shiny"
 
+# `x` without its "_comment" (or any "_"-prefixed) entries, at any depth:
+# notes for whoever edits the file, which the app never shows
+drop_comments <- function(x) {
+  if (!is.list(x)) {
+    return(x)
+  }
+  if (!is.null(names(x))) {
+    x <- x[!startsWith(names(x), "_")]
+  }
+  lapply(x, drop_comments)
+}
+
 # The parsed file. simplifyVector = FALSE keeps JSON's lists as lists, so a
 # page is `content$pages[[i]]$title` whatever the fields hold.
-content <- jsonlite::read_json(
+content <- drop_comments(jsonlite::read_json(
   system.file("content.json", package = "worlddata"),
   simplifyVector = FALSE
-)
+))
 
 # `text` with its placeholders filled in
 content_text <- function(text) {

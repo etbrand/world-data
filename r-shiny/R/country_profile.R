@@ -6,18 +6,20 @@
 # label/value rows. Missing values show as a dash, like the table.
 country_facts <- function(country) {
   facts <- c(
-    "Region" = format_missing(country$region),
-    "Capital" = format_missing(country$capital),
-    "Population" = format_number(country$population),
-    "Area" = if (is.na(country$area)) {
+    region = format_missing(country$region),
+    capital = format_missing(country$capital),
+    population = format_number(country$population),
+    area = if (is.na(country$area)) {
       missing_label
     } else {
       paste(format_number(country$area), "km²")
     },
-    "Languages" = format_missing(country$languages),
-    "Gini index" = format_missing(country$gini)
+    languages = format_missing(country$languages),
+    gini = format_missing(country$gini)
   )
-  data.frame(fact = names(facts), value = unname(facts))
+  # The facts' names (shared/content.json)
+  labels <- unlist(content$profile$facts)
+  data.frame(fact = unname(labels[names(facts)]), value = unname(facts))
 }
 
 country_profile_modal <- function(country) {
@@ -26,11 +28,12 @@ country_profile_modal <- function(country) {
     api_error = function(e) NULL
   )
 
+  text <- content$profile
   carbonite::carbon_modal(
     title = country$name,
-    label = "Country profile",
+    label = text$label,
     size = "md",
-    footer = carbonite::carbon_modal_close_button("Close", kind = "primary"),
+    footer = carbonite::carbon_modal_close_button(text$close, kind = "primary"),
     htmltools::div(
       class = "country-profile",
       if (!is.na(country$flag)) {
@@ -42,11 +45,11 @@ country_profile_modal <- function(country) {
       },
       carbonite::carbon_structured_list(
         country_facts(country),
-        columns = c(fact = "Key facts", value = ""),
+        columns = c(fact = text$facts_heading, value = ""),
         condensed = TRUE
       ),
       htmltools::h3(
-        "Overview",
+        text$overview,
         class = "country-profile__heading cds--type-heading-02"
       ),
       wikipedia_details(summary, country$name)

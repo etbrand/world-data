@@ -1,3 +1,7 @@
+# The At a glance page's tabs and column picker (shared/content.json)
+glance_tabs <- content$glance$tabs
+column_picker <- content$glance$column_picker
+
 ui <- function() {
   shiny::addResourcePath("www", system.file("www", package = "worlddata"))
   carbonite::carbon_page(
@@ -21,7 +25,7 @@ ui <- function() {
     carbonite::carbon_panel(
       "at-a-glance",
       htmltools::tags$head(
-        htmltools::tags$link(rel = "stylesheet", href = "www/styles.css?v=18"),
+        htmltools::tags$link(rel = "stylesheet", href = "www/styles.css?v=19"),
         # Bump `v` when the icon changes
         htmltools::tags$link(
           rel = "shortcut icon",
@@ -53,42 +57,29 @@ ui <- function() {
             "countries_tabs",
             carbonite::carbon_tab(
               "country_list",
-              tab_label("Country list", "table"),
+              tab_label(glance_tabs$country_list$label, glance_tabs$country_list$icon),
               # tab-content: space below the tabs (DESIGN.md)
               htmltools::div(
                 class = "tab-content country-list-columns",
                 # The country name is always the first column, so it isn't
-                # an option here (see table_column_names())
+                # an option here (see table_column_names()). The choices'
+                # order is the columns' (the flag last, right-most).
                 carbonite::carbon_multiselect(
                   inputId = "columns",
-                  label = "Table columns",
-                  choices = c(
-                    "Capital" = "capital",
-                    "Population" = "population",
-                    "Area" = "area",
-                    "Languages" = "languages",
-                    "Gini index" = "gini",
-                    # Last, so the flag is the right-most column
-                    "Flag" = "flag"
-                  ),
-                  selected = c("capital", "population", "gini", "flag")
+                  label = column_picker$label,
+                  choices = stats::setNames(names(column_picker$choices), unlist(column_picker$choices)),
+                  selected = unlist(column_picker$selected)
                 )
               ),
               carbonite::carbon_table_output(
                 "table",
-                initial_columns = c(
-                  "Name",
-                  "Capital",
-                  "Population",
-                  "Gini index",
-                  "Flag"
-                ),
+                initial_columns = unname(column_labels[c("name", unlist(column_picker$selected))]),
                 size = "sm"
               )
             ),
             carbonite::carbon_tab(
               "languages",
-              tab_label("Languages", "language"),
+              tab_label(glance_tabs$languages$label, glance_tabs$languages$icon),
               htmltools::div(
                 class = "tab-content",
                 echarts4r::echarts4rOutput("language_cloud", height = "600px")
