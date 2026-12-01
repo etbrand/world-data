@@ -7,6 +7,7 @@ on:
     paths:
       - "r-shiny/**"
       - ".github/workflows/r-shiny-deploy-check.yml"
+      - "scripts/check_manifest.py"
 
 jobs:
   dry-run-shiny:
@@ -21,9 +22,15 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # The manifest records the R version, so use renv.lock's
+      - name: Read the R version from renv.lock
+        id: r-version
+        run: echo "version=$(jq -r .R.Version renv.lock)" >> "$GITHUB_OUTPUT"
+
       - name: Set up R
         uses: r-lib/actions/setup-r@v2
         with:
+          r-version: ${{ steps.r-version.outputs.version }}
           use-public-rspm: true
 
       # r-lib's setup-renv (rather than renv's own action) takes the
@@ -39,11 +46,13 @@ jobs:
           # Install rsconnect/shinytest2 without polluting renv.lock
           renv::install(c("rsconnect", "shinytest2", "chromote"), prompt = FALSE)
 
-      - name: Validate manifest.json against renv
-        shell: Rscript {0}
+      - name: Regenerate manifest.json
         run: |
-          rsconnect::writeManifest(appDir = ".", appPrimaryDoc = "app.R")
+          cp manifest.json "$RUNNER_TEMP/committed-manifest.json"
+          Rscript -e 'rsconnect::writeManifest(appDir = ".", appPrimaryDoc = "app.R")'
 
-      - name: Check for uncommitted manifest changes
-        run: |
-          git diff --exit-code manifest.json
+      # Not `git diff`: a manifest copies each package's build details (the
+      # machine, the date), which never match one made elsewhere. This
+      # compares the R version, files, checksums and package versions.
+      - name: Check the committed manifest.json is up to date
+        run: python3 ../scripts/check_manifest.py "$RUNNER_TEMP/committed-manifest.json" manifest.json
