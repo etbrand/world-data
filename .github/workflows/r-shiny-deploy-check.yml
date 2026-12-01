@@ -3,12 +3,20 @@ name: Posit Connect Cloud R Shiny Dry Run
 on:
   pull_request:
     branches: [main]
+    # Only the R version of the app (and this workflow)
+    paths:
+      - "r-shiny/**"
+      - ".github/workflows/r-shiny-deploy-check.yml"
 
 jobs:
   dry-run-shiny:
     runs-on: ubuntu-latest
     env:
       GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
+    # The R app lives in r-shiny/; every `run` step starts there
+    defaults:
+      run:
+        working-directory: r-shiny
 
     steps:
       - uses: actions/checkout@v4
@@ -18,8 +26,12 @@ jobs:
         with:
           use-public-rspm: true
 
+      # r-lib's setup-renv (rather than renv's own action) takes the
+      # project's folder
       - name: Restore renv packages
-        uses: rstudio/renv/actions/setup-renv@v1
+        uses: r-lib/actions/setup-renv@v2
+        with:
+          working-directory: r-shiny
 
       - name: Install CI-only testing tools
         shell: Rscript {0}

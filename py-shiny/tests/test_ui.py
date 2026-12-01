@@ -1,0 +1,28 @@
+from worlddata.content import APP_TITLE, PAGES
+from worlddata.ui import app_ui
+
+
+def rendered() -> str:
+    return str(app_ui())
+
+
+def test_the_tab_shows_the_app_name():
+    assert f"<title>{APP_TITLE}</title>" in rendered()
+
+
+def test_every_page_has_a_nav_item_and_a_panel_with_its_heading():
+    html = rendered()
+    for page in PAGES:
+        assert f'href="#{page["route"]}"' in html
+        assert f'id="{page["route"]}"' in html
+        assert page["title"] in html
+
+
+def test_the_first_page_is_shown_first():
+    assert 'id="at-a-glance" class="carbon-panel active"' in rendered().replace("\n", " ")
+
+
+def test_the_header_has_the_region_select_with_world_selected():
+    html = rendered()
+    assert 'id="region"' in html
+    assert "East Asia &amp; Pacific" in html

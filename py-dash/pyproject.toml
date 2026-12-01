@@ -1,0 +1,25 @@
+[project]
+name = "worlddata-py-dash"
+version = "0.0.1"
+description = "World Data Dashboard: the carbonite demo app, in Dash"
+requires-python = ">=3.10"
+dependencies = [
+    "dash>=4",
+    "dash-carbonite",
+]
+
+[dependency-groups]
+dev = ["pytest>=8"]
+
+# Until dash-carbonite is on PyPI: the local checkout of the carbonite
+# monorepo, next to this repo (built with `npm run build` in its py-dash/)
+[tool.uv.sources]
+dash-carbonite = { path = "../../carbonite/py-dash", editable = true }
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+# The app's own modules (worlddata/) are imported from the app folder
+pythonpath = ["."]

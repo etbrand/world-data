@@ -1,24 +1,45 @@
 # CLAUDE.md
 
 ## Project Overview
-A demo Shiny application showcasing IBM Carbon Design System components (via our custom Carbon Shiny bindings package) by building an interactive explorer of the world's countries.
+A demo application showcasing IBM Carbon Design System components (via our custom carbonite bindings packages) by building an interactive explorer of the world's countries. The same app is built three times, in folders named like the carbonite monorepo's packages (`../carbonite/r-shiny`, `py-shiny`, `py-dash`):
+- `r-shiny/` — Shiny for R with `carbonite`: the complete app, and the reference the other two follow
+- `py-shiny/` — Shiny for Python with `shiny-carbonite` (same function names as R, `id` for `inputId`)
+- `py-dash/` — Dash with `dash-carbonite` (Dash components and conventions: `dc.Page`, `dc.Select(options=)`, callbacks)
+
+Being ported: so far the Python versions have the page shell (header, Region select, side nav, each page's heading).
 - **R Stack:** R, `shiny`, `carbonite`, `httr2`, `jsonlite`, `testthat`, `shinytest2`
+- **Python Stack:** Python, `uv`, `shiny` + `shiny-carbonite` or `dash` + `dash-carbonite`, `pytest`. Until the packages are on PyPI, each `pyproject.toml` takes them from a local clone at `../carbonite` (`[tool.uv.sources]`).
 - **External APIs (no keys needed):** World Bank Indicators API v2 (country list, regions and all indicators), Wikidata SPARQL (languages, flags, Wikipedia links), Wikipedia Action API (country summaries)
 
 ## Common Commands
+Run each version's commands from its folder.
+### `r-shiny/` (its `.Rprofile` activates renv)
 - **Run the Shiny app locally:** `Rscript -e "shiny::runApp()"`
-- **Install/update local Carbon package dependency:** `Rscript -e "devtools::install('../path-to-carbon-pkg')"` (or `renv::restore()`)
-- **Run all tests:** `Rscript -e "devtools::test()"` (or `Rscript -e "testthat::test_dir('tests/testthat')"`)
+- **Install/update the carbonite dependency:** `Rscript -e "renv::restore()"` (the lockfile installs carbonite from GitHub's `r-shiny` subfolder)
+- **Run all tests:** `Rscript -e "testthat::test_local()"` (devtools isn't in the project library)
 - **Run end-to-end UI tests:** `Rscript -e "shinytest2::test_app()"`
 - **Format R code:** `Rscript -e "styler::style_dir()"`
+- After moving the project folder, run `renv::restore()`: renv's library links into its cache, and a move breaks them (packages then look uninstalled).
+### `py-shiny/`
+- **Install:** `uv sync` · **Run:** `uv run shiny run app.py` · **Tests:** `uv run pytest`
+### `py-dash/`
+- **Install:** `uv sync` (needs `../carbonite/py-dash` built: `npm run build` there) · **Run:** `uv run python app.py` (port 8772) · **Tests:** `uv run pytest`
 
 ## Architecture & Directory Structure
+- `DESIGN.md`, this file and `README.md` — shared by all three versions
+- `.github/workflows/r-shiny-deploy-check.yml` — checks `r-shiny/manifest.json` (Posit Connect Cloud) on pull requests that touch `r-shiny/`
+### `r-shiny/`
 - `app.R` — Main application entry point assembling the Carbon UI shell (`cds-header`, side nav, grid layout) and top-level server logic
 - `R/api_countries.R` — the country list (World Bank economies joined with Wikidata details) and region filtering
 - `R/api_worldbank.R`, `R/api_wikidata.R`, `R/api_wikipedia.R` — `httr2` clients for each API; `R/api_utils.R` — shared caching and error handling
-- `R/mod_*.R` — Modular Shiny UI and server pairs (e.g., `mod_search_filters.R`, `mod_country_table.R`, `mod_country_detail.R`)
+- `R/mod_*.R` — Modular Shiny UI and server pairs (e.g., `mod_social.R`, `mod_indicators.R`, `mod_data_status.R`)
 - `www/` — Custom app-specific static assets, favicons, or minor layout overrides. Link to them as `www/<file>` (the resource path `ui()` registers), never `<file>` at the root: Shiny only serves `www/` at the root when started on the app folder, so root links break when the app runs from an IDE or an app object.
 - `tests/testthat/` — Unit tests for API response parsing, reactive module logic (`shiny::testServer()`), and `shinytest2` browser tests
+### `py-shiny/` and `py-dash/`
+- `app.py` — the entry point; `worlddata/` — the app's modules (`content.py`: app name, Region choices, each page's route, nav label, icon, title and lead; `ui.py` / `layout.py`: the page shell); `tests/` — pytest
+- `worlddata/content.py` is the same file in both: change them together. Its text follows the R version's.
+- Routing: py-shiny uses `carbon_panel()`s routed by `#hash`, like R; py-dash uses Dash Pages registered in code (`register_pages()`, no `pages/` folder), with the first page at `/` and the others at `/<route>`.
+- Static files: `py-shiny/www/` (served at `www/`, like R) and `py-dash/assets/` (Dash serves it at `/assets` and loads its CSS itself). `styles.css` and the icons are copies of `r-shiny/www/`: change all three together.
 
 ## Code Style & Conventions
 ### Carbon UI & Shiny Modules
@@ -36,6 +57,6 @@ A demo Shiny application showcasing IBM Carbon Design System components (via our
 
 ## Workflow & Verification Rules
 1. Never hardcode absolute local file paths; use `here::here()` or relative paths from the app root.
-2. Keep API data-fetching and JSON-parsing logic in the `R/api_*.R` files as pure functions so they can be unit-tested without starting a Shiny server.
+2. Keep API data-fetching and JSON-parsing logic in the `R/api_*.R` files (and their Python counterparts) as pure functions so they can be unit-tested without starting a server.
 3. When adding a new filter or view, add a corresponding `testthat` test mocking the `httr2` response (or testing `shiny::testServer()`) to verify reactive updates.
 4. Do not commit `.Renviron`, `rsconnect/` deployment secrets, or local cache files.

@@ -1,0 +1,25 @@
+[project]
+name = "worlddata-py-shiny"
+version = "0.0.1"
+description = "World Data Dashboard: the carbonite demo app, in Shiny for Python"
+requires-python = ">=3.10"
+dependencies = [
+    "shiny>=1.0",
+    "shiny-carbonite",
+]
+
+[dependency-groups]
+dev = ["pytest>=8"]
+
+# Until shiny-carbonite is on PyPI: the local checkout of the carbonite
+# monorepo, next to this repo
+[tool.uv.sources]
+shiny-carbonite = { path = "../../carbonite/py-shiny", editable = true }
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+# The app's own modules (worlddata/) are imported from the app folder
+pythonpath = ["."]

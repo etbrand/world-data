@@ -6,3 +6,9 @@ rsconnect/
 .Rhistory
 .RData
 .Rproj.user/
+
+# Python (py-shiny/, py-dash/)
+.venv/
+__pycache__/
+.pytest_cache/
+*.egg-info/
