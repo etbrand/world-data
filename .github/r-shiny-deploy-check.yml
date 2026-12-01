@@ -1,0 +1,37 @@
+name: Posit Connect Cloud R Shiny Dry Run
+
+on:
+  pull_request:
+    branches: [main]
+
+jobs:
+  dry-run-shiny:
+    runs-on: ubuntu-latest
+    env:
+      GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up R
+        uses: r-lib/actions/setup-r@v2
+        with:
+          use-public-rspm: true
+
+      - name: Restore renv packages
+        uses: rstudio/renv/actions/setup-renv@v1
+
+      - name: Install CI-only testing tools
+        shell: Rscript {0}
+        run: |
+          # Install rsconnect/shinytest2 without polluting renv.lock
+          renv::install(c("rsconnect", "shinytest2", "chromote"), prompt = FALSE)
+
+      - name: Validate manifest.json against renv
+        shell: Rscript {0}
+        run: |
+          rsconnect::writeManifest(appDir = ".", appPrimaryDoc = "app.R")
+
+      - name: Check for uncommitted manifest changes
+        run: |
+          git diff --exit-code manifest.json
