@@ -3016,16 +3016,13 @@
   },
   "files": {
     ".Rbuildignore": {
-      "checksum": "17f847933966777e7397760158d3dc05"
-    },
-    ".Renviron": {
-      "checksum": "882809517ede0b732aa46fe3849bc25b"
+      "checksum": "87f9d4ec0ffedff42d9aa1a7e04c6c96"
     },
     ".Rprofile": {
-      "checksum": "9218043c5da16952d704eb156c9c023a"
+      "checksum": "856e08adab50fd7371a0d9d87a73465e"
     },
     "app.R": {
-      "checksum": "7bb197f225e475e74f7e24316656bbac"
+      "checksum": "1b75c89dd5be4f8c0388d17249166dd7"
     },
     "DESCRIPTION": {
       "checksum": "95577cb869fe5cc857ccb87bb801b415"
@@ -3115,7 +3112,7 @@
       "checksum": "5da140594253a9dd1b4056a90cf0c178"
     },
     "renv.lock": {
-      "checksum": "4a32afcd65f48a874aa2944f94fc066a"
+      "checksum": "995bdc9f445d5a807c1393afac9b0234"
     },
     "scratch.R": {
       "checksum": "d41d8cd98f00b204e9800998ecf8427e"
