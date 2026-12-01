@@ -1207,23 +1207,20 @@ wheels = [
 
 [[package]]
 name = "shiny-carbonite"
-source = { editable = "../../carbonite/py-shiny" }
+version = "0.1.0"
+source = { url = "https://github.com/etbrand/carbonite/releases/download/dev/shiny_carbonite-0.1.0-py3-none-any.whl" }
 dependencies = [
     { name = "htmltools" },
     { name = "shiny" },
+]
+wheels = [
+    { url = "https://github.com/etbrand/carbonite/releases/download/dev/shiny_carbonite-0.1.0-py3-none-any.whl", hash = "sha256:79bab7069fa02cf5b2cd564c18c99f7d49e3bc7a8ddc0a68ea0555776f5bc06e" },
 ]
 
 [package.metadata]
 requires-dist = [
     { name = "htmltools", specifier = ">=0.6" },
     { name = "shiny", specifier = ">=1.0" },
-]
-
-[package.metadata.requires-dev]
-dev = [{ name = "pytest", specifier = ">=8" }]
-docs = [
-    { name = "griffe", specifier = "<2" },
-    { name = "quartodoc", specifier = ">=0.11.1" },
 ]
 
 [[package]]
@@ -1801,36 +1798,18 @@ wheels = [
 ]
 
 [[package]]
-name = "worlddata-core"
+name = "worlddata-py-shiny"
 version = "0.0.1"
-source = { editable = "../py-common" }
+source = { virtual = "." }
 dependencies = [
     { name = "httpx" },
     { name = "pandas", version = "2.3.3", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
     { name = "pandas", version = "3.1.2", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },
     { name = "platformdirs", version = "4.12.4", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
     { name = "platformdirs", version = "4.14.9", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },
-]
-
-[package.metadata]
-requires-dist = [
-    { name = "httpx", specifier = ">=0.27" },
-    { name = "pandas", specifier = ">=2.0" },
-    { name = "platformdirs", specifier = ">=4.0" },
-]
-
-[package.metadata.requires-dev]
-dev = [{ name = "pytest", specifier = ">=8" }]
-
-[[package]]
-name = "worlddata-py-shiny"
-version = "0.0.1"
-source = { virtual = "." }
-dependencies = [
     { name = "plotly" },
     { name = "shiny" },
     { name = "shiny-carbonite" },
-    { name = "worlddata-core" },
 ]
 
 [package.dev-dependencies]
@@ -1841,10 +1820,12 @@ dev = [
 
 [package.metadata]
 requires-dist = [
+    { name = "httpx", specifier = ">=0.27" },
+    { name = "pandas", specifier = ">=2.0" },
+    { name = "platformdirs", specifier = ">=4.0" },
     { name = "plotly", specifier = ">=5" },
     { name = "shiny", specifier = ">=1.0" },
-    { name = "shiny-carbonite", editable = "../../carbonite/py-shiny" },
-    { name = "worlddata-core", editable = "../py-common" },
+    { name = "shiny-carbonite", url = "https://github.com/etbrand/carbonite/releases/download/dev/shiny_carbonite-0.1.0-py3-none-any.whl" },
 ]
 
 [package.metadata.requires-dev]

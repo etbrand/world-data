@@ -1,7 +1,8 @@
 name: Shared files in sync
 
-# Each app keeps a copy of shared/ (text and static files) so it deploys on
-# its own. Fail when a copy differs from shared/: edit shared/, then run
+# Each app keeps a copy of shared/ (text and static files) and the Python
+# apps one of py-common/worlddata_core/, so each deploys on its own. Fail
+# when a copy differs from its source: edit the source, then run
 # `python scripts/sync_shared.py`.
 on:
   pull_request:

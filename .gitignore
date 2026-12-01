@@ -12,3 +12,12 @@ rsconnect/
 __pycache__/
 .pytest_cache/
 *.egg-info/
+
+# Markdown previews (Positron renders <name>.md with Quarto, writing
+# <name>.html and <name>_files/ next to it)
+README.html
+CLAUDE.html
+DESIGN.html
+about.html
+*_files/
+.quarto/

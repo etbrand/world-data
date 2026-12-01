@@ -272,23 +272,17 @@ wheels = [
 
 [[package]]
 name = "dash-carbonite"
-source = { editable = "../../carbonite/py-dash" }
+version = "0.1.0"
+source = { url = "https://github.com/etbrand/carbonite/releases/download/dev/dash_carbonite-0.1.0-py3-none-any.whl" }
 dependencies = [
     { name = "dash" },
+]
+wheels = [
+    { url = "https://github.com/etbrand/carbonite/releases/download/dev/dash_carbonite-0.1.0-py3-none-any.whl", hash = "sha256:8824108756fc3321df2e848162797dd5a0137fe660578c5769818ffd459739d4" },
 ]
 
 [package.metadata]
 requires-dist = [{ name = "dash", specifier = ">=4.0" }]
-
-[package.metadata.requires-dev]
-dev = [
-    { name = "dash", extras = ["dev", "testing"], specifier = ">=4.0" },
-    { name = "pytest", specifier = ">=8" },
-]
-docs = [
-    { name = "griffe", specifier = "<2" },
-    { name = "quartodoc", specifier = ">=0.11.1" },
-]
 
 [[package]]
 name = "exceptiongroup"
@@ -1481,35 +1475,17 @@ wheels = [
 ]
 
 [[package]]
-name = "worlddata-core"
-version = "0.0.1"
-source = { editable = "../py-common" }
-dependencies = [
-    { name = "httpx" },
-    { name = "pandas", version = "2.3.3", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
-    { name = "pandas", version = "3.1.2", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },
-    { name = "platformdirs", version = "4.12.4", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
-    { name = "platformdirs", version = "4.14.9", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },
-]
-
-[package.metadata]
-requires-dist = [
-    { name = "httpx", specifier = ">=0.27" },
-    { name = "pandas", specifier = ">=2.0" },
-    { name = "platformdirs", specifier = ">=4.0" },
-]
-
-[package.metadata.requires-dev]
-dev = [{ name = "pytest", specifier = ">=8" }]
-
-[[package]]
 name = "worlddata-py-dash"
 version = "0.0.1"
 source = { virtual = "." }
 dependencies = [
     { name = "dash" },
     { name = "dash-carbonite" },
-    { name = "worlddata-core" },
+    { name = "httpx" },
+    { name = "pandas", version = "2.3.3", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
+    { name = "pandas", version = "3.1.2", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },
+    { name = "platformdirs", version = "4.12.4", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
+    { name = "platformdirs", version = "4.14.9", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },
 ]
 
 [package.dev-dependencies]
@@ -1520,8 +1496,10 @@ dev = [
 [package.metadata]
 requires-dist = [
     { name = "dash", specifier = ">=4" },
-    { name = "dash-carbonite", editable = "../../carbonite/py-dash" },
-    { name = "worlddata-core", editable = "../py-common" },
+    { name = "dash-carbonite", url = "https://github.com/etbrand/carbonite/releases/download/dev/dash_carbonite-0.1.0-py3-none-any.whl" },
+    { name = "httpx", specifier = ">=0.27" },
+    { name = "pandas", specifier = ">=2.0" },
+    { name = "platformdirs", specifier = ">=4.0" },
 ]
 
 [package.metadata.requires-dev]

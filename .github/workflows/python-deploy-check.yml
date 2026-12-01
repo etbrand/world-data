@@ -1,0 +1,23 @@
+name: Python deploy files
+
+# Posit Connect Cloud installs each Python app from its requirements.txt.
+# Fail when one doesn't match its app's uv.lock: run
+# `python scripts/export_requirements.py`.
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "py-shiny/**"
+      - "py-dash/**"
+      - "scripts/export_requirements.py"
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v6
+
+      - name: Check requirements.txt
+        run: uv run --no-project python scripts/export_requirements.py --check

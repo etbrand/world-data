@@ -11,11 +11,67 @@ carbonite package, in folders named like carbonite's:
 | [`py-shiny/`](py-shiny/) | Shiny for Python | `shiny-carbonite` | `uv run shiny run app.py` |
 | [`py-dash/`](py-dash/) | Dash | `dash-carbonite` | `uv run python app.py` |
 
-The R version is the complete app. The Python versions so far have the
-page shell (header, Region select, side navigation and each page's heading)
-and their shared data layer, [`py-common/`](py-common/); the pages' content
-is being ported. Text and static files all three share live in
-[`shared/`](shared/), copied into each app by `python scripts/sync_shared.py`.
+All three have the same pages and show the same data. The R version came
+first, and the Python versions follow it. Until the Python packages are on
+PyPI, the Python versions install them from
+[carbonite's releases on GitHub](https://github.com/etbrand/carbonite/releases).
 
-Until the Python packages are on PyPI, the Python versions use a local clone
-of the carbonite repository next to this one (`../carbonite`).
+## How the versions share text and code
+
+The three versions share a lot: the app's text (page titles, chart
+questions, the About page), its stylesheet and icons, and, for the two
+Python versions, the code that fetches and prepares the data. Each shared
+piece is written once, then copied into each app that uses it.
+
+Copying, rather than having the apps reach into a common folder, is
+deliberate. Each app is deployed on its own from its folder, so everything
+it needs has to be inside that folder.
+
+```
+shared/                    written once, used by all three
+├── content.json           the app's text and settings
+├── about.md               the About page
+├── www/                   stylesheet and icons
+└── js/                    chart script for the Python versions
+
+py-common/                 the Python versions' data code, with its tests
+└── worlddata_core/        (gets its own copy of content.json and about.md)
+
+r-shiny/                   Shiny for R
+├── inst/                  ← content.json, about.md
+└── www/                   ← www/
+
+py-shiny/                  Shiny for Python
+├── worlddata_core/        ← py-common/worlddata_core/
+└── www/                   ← www/, js/
+
+py-dash/                   Dash
+├── worlddata_core/        ← py-common/worlddata_core/
+└── assets/                ← www/, js/
+```
+
+(`←` marks a copy and where it comes from.)
+
+### Changing shared text or code
+
+1. Edit the original, in `shared/` or `py-common/`, never a copy. Copied
+   Python files start with a note saying where their original is.
+2. From the repository root, run:
+
+   ```
+   python scripts/sync_shared.py
+   ```
+
+   This updates every copy.
+3. Commit the originals and the copies together.
+
+If a copy falls out of step with its original, an automatic check on pull
+requests fails, naming the copy. Run the script and commit again.
+
+### What isn't shared
+
+Each version's own code is not shared. That includes how it lays out pages,
+draws charts (ECharts in R, Plotly in Python) and responds to clicks. The R
+version's data code also stays its own, written in R. The Python data code
+in `py-common/` follows it closely, so all three versions show the same
+numbers.

@@ -6,19 +6,24 @@ requires-python = ">=3.10"
 dependencies = [
     "dash>=4",
     "dash-carbonite",
-    "worlddata-core",
+    # worlddata_core's (a copy of py-common's, made by scripts/sync_shared.py)
+    "httpx>=0.27",
+    "pandas>=2.0",
+    "platformdirs>=4.0",
 ]
 
 [dependency-groups]
 dev = ["pytest>=8"]
 
-# Until dash-carbonite is on PyPI: the local checkout of the carbonite
-# monorepo, next to this repo (built with `npm run build` in its py-dash/)
+# Until carbonite is on PyPI: the wheel from carbonite's rolling `dev` release
+# on GitHub (its built files aren't in the repository, so it can't install
+# from git). uv.lock pins the wheel's hash: when the release changes, run
+# `uv lock --upgrade-package dash-carbonite`, then `python scripts/export_requirements.py`
+# from the repository root. To try unreleased carbonite changes, install the
+# local checkout over it (`uv pip install -e ../../carbonite/py-dash`); the
+# next `uv sync` puts the release back.
 [tool.uv.sources]
-dash-carbonite = { path = "../../carbonite/py-dash", editable = true }
-
-# The data layer shared with the other Python version, from this repository
-worlddata-core = { path = "../py-common", editable = true }
+dash-carbonite = { url = "https://github.com/etbrand/carbonite/releases/download/dev/dash_carbonite-0.1.0-py3-none-any.whl" }
 
 [tool.uv]
 package = false
