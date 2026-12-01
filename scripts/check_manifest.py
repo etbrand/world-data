@@ -13,6 +13,7 @@ files and their checksums, and each package's version and source.
 Standard library only."""
 
 import json
+import os
 import sys
 
 # A package's fields that identify what gets installed: its version, and for
@@ -63,6 +64,11 @@ def main() -> int:
         print("Differences:")
         for line in found:
             print(f"  {line}")
+        # On GitHub Actions, also as annotations: shown on the pull request,
+        # and readable without the logs
+        if os.environ.get("GITHUB_ACTIONS"):
+            for line in found[:10]:
+                print(f"::error title=manifest.json out of date::{line}")
         return 1
     print("manifest.json is up to date.")
     return 0

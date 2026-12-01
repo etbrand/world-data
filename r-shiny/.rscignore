@@ -1,3 +1,6 @@
 # Kept out of manifest.json (rsconnect::writeManifest): local settings and
 # secrets, never committed, so not in what Posit Connect Cloud deploys
 .Renviron
+# Only activates renv locally; Connect Cloud installs the manifest's packages
+# instead (and rsconnect's rewritten copy differs on every run)
+.Rprofile
