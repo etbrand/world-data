@@ -1,0 +1,21 @@
+name: Shared files in sync
+
+# Each app keeps a copy of shared/ (text and static files) so it deploys on
+# its own. Fail when a copy differs from shared/: edit shared/, then run
+# `python scripts/sync_shared.py`.
+on:
+  pull_request:
+    branches: [main]
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Check the copies of shared/
+        run: python scripts/sync_shared.py --check

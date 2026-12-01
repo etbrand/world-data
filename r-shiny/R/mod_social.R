@@ -38,9 +38,8 @@ mod_social_ui <- function(id) {
   indicator_page(
     indicator_page_heading(
       ns,
-      "Social indicators",
-      "Life expectancy, fertility, internet use, and urbanization across countries",
-      "in the region. Data from the World Bank."
+      page_title("social"),
+      page_lead("social")
     ),
     # Per-country charts: initial height only; they resize to fit their rows
     # (rows_chart_height())

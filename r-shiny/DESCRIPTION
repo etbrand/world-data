@@ -16,6 +16,7 @@ Imports:
     htmltools,
     htmlwidgets,
     httr2,
+    jsonlite,
     shiny
 Encoding: UTF-8
 LazyData: true

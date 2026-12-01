@@ -25,3 +25,9 @@ def test_region_options_put_world_first_then_the_regions_as_a_group():
     assert options[1]["label"] == "Regions"
     assert {"label": "East Asia & Pacific", "value": "EAS"} in options[1]["options"]
     assert len(options[1]["options"]) == 7
+
+
+def test_framework_placeholder_is_filled_in():
+    about = next(p for p in PAGES if p["route"] == "about")
+    assert "Carbon Design System to Dash," in about["lead"]
+    assert "{" not in about["lead"]

@@ -414,12 +414,15 @@
         "URL": "https://github.com/etbrand/carbonite",
         "BugReports": "https://github.com/etbrand/carbonite/issues",
         "Depends": "R (>= 4.1.0)",
-        "Imports": "cli, htmltools (>= 0.5.2), jsonlite, rlang, shiny (>= 1.5.0),\nutils",
+        "Imports": "cli,\nhtmltools (>= 0.5.2),\njsonlite,\nrlang,\nshiny (>= 1.5.0),\nutils",
         "Encoding": "UTF-8",
         "SysDataCompression": "xz",
         "Suggests": "testthat (>= 3.0.0)",
         "Config/testthat/edition": "3",
         "Config/roxygen2/version": "8.1.1",
+        "Author": "Evan Brand [aut, cre, cph],\n  IBM Corp. [cph] (Carbon Design System assets)",
+        "Maintainer": "Evan Brand <etbrand@gmail.com>",
+        "Built": "R 4.6.2; ; 2026-12-01 02:11:21 UTC; windows",
         "RemoteType": "github",
         "RemoteHost": "api.github.com",
         "RemoteRepo": "carbonite",
@@ -428,16 +431,12 @@
         "RemoteRef": "HEAD",
         "RemoteSha": "ea05c32a072eb0bf615ad90e2bf5764586685545",
         "RemoteSubdir": "r-shiny",
+        "GithubHost": "api.github.com",
         "GithubRepo": "carbonite",
         "GithubUsername": "etbrand",
         "GithubRef": "HEAD",
         "GithubSHA1": "ea05c32a072eb0bf615ad90e2bf5764586685545",
-        "GithubSubdir": "r-shiny",
-        "NeedsCompilation": "no",
-        "Packaged": "2026-11-30 22:41:36 UTC; etbra",
-        "Author": "Evan Brand [aut, cre, cph],\n  IBM Corp. [cph] (Carbon Design System assets)",
-        "Maintainer": "Evan Brand <etbrand@gmail.com>",
-        "Built": "R 4.6.2; ; 2026-11-30 22:41:39 UTC; windows"
+        "GithubSubdir": "r-shiny"
       }
     },
     "cli": {
@@ -2268,8 +2267,15 @@
         "Maintainer": "Carson Sievert <carson@posit.co>",
         "Repository": "CRAN",
         "Date/Publication": "2026-11-20 08:50:18 UTC",
-        "Built": "R 4.6.2; x86_64-w64-mingw32; 2026-11-21 00:52:38 UTC; windows",
-        "Archs": "x64"
+        "Built": "R 4.6.2; x86_64-w64-mingw32; 2026-11-23 13:01:58 UTC; windows",
+        "Archs": "x64",
+        "RemoteType": "standard",
+        "RemoteRef": "sass",
+        "RemotePkgRef": "sass",
+        "RemoteRepos": "https://cran.rstudio.com",
+        "RemoteReposName": "CRAN",
+        "RemotePkgPlatform": "x86_64-w64-mingw32",
+        "RemoteSha": "0.5.0"
       }
     },
     "scales": {
@@ -2336,7 +2342,14 @@
         "Maintainer": "Carson Sievert <carson@posit.co>",
         "Repository": "CRAN",
         "Date/Publication": "2026-11-20 08:50:02 UTC",
-        "Built": "R 4.6.2; ; 2026-11-21 00:56:51 UTC; windows"
+        "Built": "R 4.6.2; ; 2026-11-23 13:48:58 UTC; windows",
+        "RemoteType": "standard",
+        "RemoteRef": "shiny",
+        "RemotePkgRef": "shiny",
+        "RemoteRepos": "https://cran.rstudio.com",
+        "RemoteReposName": "CRAN",
+        "RemotePkgPlatform": "x86_64-w64-mingw32",
+        "RemoteSha": "1.15.0"
       }
     },
     "sourcetools": {
@@ -2849,8 +2862,15 @@
         "Maintainer": "Charlie Gao <charlie.gao@posit.co>",
         "Repository": "CRAN",
         "Date/Publication": "2026-11-07 22:20:02 UTC",
-        "Built": "R 4.6.2; x86_64-w64-mingw32; 2026-11-21 04:09:54 UTC; windows",
-        "Archs": "x64"
+        "Built": "R 4.6.2; x86_64-w64-mingw32; 2026-11-23 12:49:34 UTC; windows",
+        "Archs": "x64",
+        "RemoteType": "standard",
+        "RemoteRef": "watcher",
+        "RemotePkgRef": "watcher",
+        "RemoteRepos": "https://cran.rstudio.com",
+        "RemoteReposName": "CRAN",
+        "RemotePkgPlatform": "x86_64-w64-mingw32",
+        "RemoteSha": "0.2.2"
       }
     },
     "withr": {
@@ -2996,15 +3016,6 @@
     }
   },
   "files": {
-    ".claude/design-refs/carbon_screenshot_1.png": {
-      "checksum": "7ac5590207c31c2a354b63deac57bf7e"
-    },
-    ".claude/design-refs/carbon_screenshot_2.png": {
-      "checksum": "02e1c62d404c0e72ae31df35b153bd7a"
-    },
-    ".claude/design-refs/carbon_screenshot_3.png": {
-      "checksum": "9b7d59d54b087d5590cc73ea47bf23bd"
-    },
     ".Rbuildignore": {
       "checksum": "17f847933966777e7397760158d3dc05"
     },
@@ -3012,25 +3023,25 @@
       "checksum": "882809517ede0b732aa46fe3849bc25b"
     },
     ".Rprofile": {
-      "checksum": "94e5dacce8afe1296a13e60778b107be"
+      "checksum": "ccd7b30a4f746d32adb74ff014bbbdf2"
     },
     "app.R": {
       "checksum": "7bb197f225e475e74f7e24316656bbac"
     },
-    "CLAUDE.md": {
-      "checksum": "c9804d413722e6d5449c5119920b0da1"
-    },
     "DESCRIPTION": {
-      "checksum": "da83ee46eec7d9b9aaa8a0a92fef71ac"
+      "checksum": "95577cb869fe5cc857ccb87bb801b415"
     },
-    "DESIGN.md": {
-      "checksum": "0211e672f257bdda360b6042167cddd0"
+    "inst/content.json": {
+      "checksum": "ee49925bbe24331361f39bdb0ab0352e"
+    },
+    "R/aaa_content.R": {
+      "checksum": "f2f849746277d39dfc9bed582d411060"
     },
     "R/about.R": {
-      "checksum": "c39b50c8f8e5573c17835c112d17716e"
+      "checksum": "27605171280d2c559ca680a619aa5d87"
     },
     "R/api_countries.R": {
-      "checksum": "4991391df8613862e3ca07f635e902c5"
+      "checksum": "caa15d125333bf49e6868c8996235cbd"
     },
     "R/api_utils.R": {
       "checksum": "dcbdfe4df358e7be5111b8d489101190"
@@ -3060,16 +3071,16 @@
       "checksum": "63f9df33ac911b50bbf6c92fa51e265f"
     },
     "R/mod_economic.R": {
-      "checksum": "2c52d9f1b4e040077a89bfac23112160"
+      "checksum": "0426f08873cfcbd032165e89ec94cb4c"
     },
     "R/mod_glance.R": {
       "checksum": "125ed252f0042d2ca6e674e9ee5b50da"
     },
     "R/mod_indicators.R": {
-      "checksum": "daf57db3561dada15e49545d4885fc6b"
+      "checksum": "a1292ac8fc68e2fd7b8472ff14a8f419"
     },
     "R/mod_social.R": {
-      "checksum": "a648578b59f64d7326cf928b7ad79611"
+      "checksum": "36e96d3667e477204b90aab611e72252"
     },
     "R/plots.R": {
       "checksum": "77389592fd607568f072430521a587c3"
@@ -3093,13 +3104,10 @@
       "checksum": "114046e1a79f43e771d6ba6f57e70757"
     },
     "R/ui.R": {
-      "checksum": "0cae445d85d2ae2349075f8407a66c7d"
+      "checksum": "a3b21c3cde12c0a7a99054d1f93ec941"
     },
     "R/utils.R": {
-      "checksum": "95266667d911123d1908514af25e5484"
-    },
-    "README.md": {
-      "checksum": "b90187900b355273e4a671c882329db6"
+      "checksum": "5da140594253a9dd1b4056a90cf0c178"
     },
     "renv.lock": {
       "checksum": "e317028a2cc2d2183954b337f5f293b5"
@@ -3130,6 +3138,9 @@
     },
     "tests/testthat/test-api_worldbank.R": {
       "checksum": "b876aabff150c51aa54e5e16eb566310"
+    },
+    "tests/testthat/test-content.R": {
+      "checksum": "602c80b147075abefc15c5649e8aaeb3"
     },
     "tests/testthat/test-data_status.R": {
       "checksum": "af079226d9d1a2a8b986f691992d873e"

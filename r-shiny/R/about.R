@@ -74,14 +74,8 @@ about_panel <- function() {
       carbonite::carbon_column(
         width = 16,
         page_heading(
-          "World Data Dashboard",
-          paste(
-            "World Data Dashboard is a demo app that shows what the carbonite R",
-            "package can do. carbonite brings IBM's Carbon Design System to",
-            "Shiny, and every input, tab, table, chart container, tile and",
-            "accordion in this app is a carbonite component. The data comes",
-            "from the World Bank, Wikidata and Wikipedia."
-          ),
+          page_title("about"),
+          page_lead("about"),
           tags = carbonite::carbon_tag("Built with carbonite", type = "blue")
         )
       )

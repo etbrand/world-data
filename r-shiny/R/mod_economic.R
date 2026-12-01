@@ -39,9 +39,8 @@ mod_economic_ui <- function(id) {
   indicator_page(
     indicator_page_heading(
       ns,
-      "Economic indicators",
-      "GDP, inflation, economic growth, and unemployment across countries in the ",
-      "region. Data from the World Bank."
+      page_title("economic"),
+      page_lead("economic")
     ),
     carbonite::carbon_column(width = half, tile("gdp", height = "400px")),
     carbonite::carbon_column(width = half, tile("inflation", height = "400px")),

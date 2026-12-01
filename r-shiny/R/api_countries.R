@@ -2,35 +2,33 @@
 # region, capital, population, area and Gini index from the World
 # Bank, and languages, flag and Wikipedia article from Wikidata.
 
-# The Region select's value for every country (no region filter)
-world_region <- "World"
+# Regions, from the text shared with the Python versions (R/content.R)
 
-# World Bank regions, by code. The codes are also those of the World Bank's
-# regional aggregates (e.g. "EAS" is East Asia & Pacific as a whole).
-wb_regions <- c(
-  EAS = "East Asia & Pacific",
-  ECS = "Europe & Central Asia",
-  LCN = "Latin America & Caribbean",
-  MEA = "Middle East, North Africa, Afghanistan & Pakistan",
-  NAC = "North America",
-  SAS = "South Asia",
-  SSF = "Sub-Saharan Africa"
-)
+# The Region select's value for every country (no region filter)
+world_region <- content$regions$world
+
+# World Bank regions' full names, by code. The codes are also those of the
+# World Bank's regional aggregates (e.g. "EAS" is East Asia & Pacific as a
+# whole).
+wb_regions <- vapply(
+  content$regions$list,
+  \(r) r$name,
+  character(1)
+) |>
+  stats::setNames(vapply(content$regions$list, \(r) r$code, character(1)))
 
 # The header select: "World" set apart from the regions. Labels are kept
 # short to fit the header, so MEA leaves out "Afghanistan & Pakistan"
 # (wb_regions has the full name, e.g. for the table title).
-region_choices <- list(
-  World = world_region,
-  Regions = c(
-    "East Asia & Pacific" = "EAS",
-    "Europe & Central Asia" = "ECS",
-    "Latin America & Caribbean" = "LCN",
-    "Middle East & North Africa" = "MEA",
-    "North America" = "NAC",
-    "South Asia" = "SAS",
-    "Sub-Saharan Africa" = "SSF"
-  )
+region_choices <- stats::setNames(
+  list(
+    world_region,
+    stats::setNames(
+      names(wb_regions),
+      vapply(content$regions$list, \(r) r$short, character(1))
+    )
+  ),
+  c(world_region, content$regions$group_label)
 )
 
 # Countries in `region` (a code of wb_regions), or every country for

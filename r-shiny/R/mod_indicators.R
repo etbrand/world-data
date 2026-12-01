@@ -10,11 +10,8 @@ mod_indicators_ui <- function(id) {
     # Title and lead, then the Countries/Regions switcher for World
     indicator_page_heading(
       ns,
-      "Comparisons",
-      "Pick two World Bank indicators to see how they relate across the ",
-      "countries in the region. Each bubble is a country (or for ",
-      "the whole world, one of the World Bank's regions), sized by its ",
-      "population."
+      page_title("compare"),
+      page_lead("compare")
     ),
     carbonite::carbon_grid(
       carbonite::carbon_column(

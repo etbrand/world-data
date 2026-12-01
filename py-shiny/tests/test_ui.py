@@ -26,3 +26,9 @@ def test_the_header_has_the_region_select_with_world_selected():
     html = rendered()
     assert 'id="region"' in html
     assert "East Asia &amp; Pacific" in html
+
+
+def test_framework_placeholder_is_filled_in():
+    about = next(p for p in PAGES if p["route"] == "about")
+    assert "Carbon Design System to Shiny for Python," in about["lead"]
+    assert "{" not in about["lead"]

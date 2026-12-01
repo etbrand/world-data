@@ -1,7 +1,7 @@
 ui <- function() {
   shiny::addResourcePath("www", system.file("www", package = "worlddata"))
   carbonite::carbon_page(
-    title = "World Data Dashboard",
+    title = content$app$title,
     logo = app_logo(),
     header_content = carbonite::carbon_select(
       inputId = "region",
@@ -11,32 +11,12 @@ ui <- function() {
       `aria-label` = "Region",
       class = "header-region"
     ),
-    sidebar = carbonite::carbon_sidebar(
-      carbonite::carbon_nav_item(
-        "at-a-glance",
-        "At a glance",
-        icon = "earth"
-      ),
-      carbonite::carbon_nav_item(
-        "social",
-        "Social indicators",
-        icon = "events"
-      ),
-      carbonite::carbon_nav_item(
-        "economic",
-        "Economic indicators",
-        icon = "finance"
-      ),
-      carbonite::carbon_nav_item(
-        "compare",
-        "Comparisons",
-        icon = "chart--bubble"
-      ),
-      carbonite::carbon_nav_item(
-        "about",
-        "About",
-        icon = "information"
-      )
+    # A link per page, in content.json's order, with its label and icon
+    sidebar = do.call(
+      carbonite::carbon_sidebar,
+      lapply(content$pages, \(page) {
+        carbonite::carbon_nav_item(page$route, page$nav, icon = page$icon)
+      })
     ),
     carbonite::carbon_panel(
       "at-a-glance",
@@ -61,13 +41,7 @@ ui <- function() {
       carbonite::carbon_grid(
         carbonite::carbon_column(
           width = 16,
-          page_heading(
-            "At a glance",
-            paste(
-              "Headline figures for the region, a table of countries and territories,",
-              "and a word cloud of official languages."
-            )
-          )
+          page_heading(page_title("at-a-glance"), page_lead("at-a-glance"))
         )
       ),
       # Its own grid: a grid inside a grid column would be indented
