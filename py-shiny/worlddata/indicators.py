@@ -1,6 +1,7 @@
-"""The Social indicators page: four chart tiles, drawn with Plotly from the
-figures built in worlddata_core (the port of r-shiny/R/mod_social.R, the
-Countries view)."""
+"""The indicator pages (Social, Economic): four chart tiles each, drawn with
+Plotly from the figures built in worlddata_core (the port of
+r-shiny/R/mod_social.R, mod_economic.R and indicator_page.R, the Countries
+view)."""
 
 from typing import Callable
 
@@ -9,15 +10,18 @@ import shiny_carbonite as sc
 from htmltools import Tag, TagList, tags
 from shiny import module, reactive, render, ui
 
-from worlddata_core.content import CHARTS
+from worlddata_core.content import CHARTS, WORLD_REGION
 from worlddata_core.errors import ApiError
-from worlddata_core.pages import social_chart
+from worlddata_core.pages import page_chart
 
 from .charts import output_chart, render_chart
 
 # Height of each chart before its data arrives (the ranked ones then grow to
 # fit their rows), as in R
-INITIAL_HEIGHTS = {"life": "400px", "internet": "400px", "fertility": "360px", "urban": "360px"}
+INITIAL_HEIGHTS = {
+    "social": {"life": "400px", "internet": "400px", "fertility": "360px", "urban": "360px"},
+    "economic": {"gdp": "400px", "inflation": "400px", "growth": "600px", "unemployment": "600px"},
+}
 
 
 def tile_title(text: str, icon: str, level: Callable = tags.h3) -> Tag:
@@ -40,34 +44,61 @@ def source_caption(text: str) -> Tag:
     )
 
 
-def _chart_tile(key: str) -> Tag:
-    chart = CHARTS["social"][key]
+def _chart_tile(page: str, key: str) -> Tag:
+    chart = CHARTS[page][key]
     return sc.carbon_tile(
         tile_title(chart["title"], chart["icon"]),
         tags.p(chart["question"], class_="indicator-chart__question cds--type-body-01"),
         ui.output_ui(f"{key}_status"),
-        output_chart(f"{key}_chart", height=INITIAL_HEIGHTS[key]),
+        output_chart(f"{key}_chart", height=INITIAL_HEIGHTS[page][key]),
         ui.output_ui(f"{key}_caption"),
         class_="indicator-chart",
     )
 
 
 @module.ui
-def social_ui() -> TagList:
-    """The page's tiles, below its heading: two per row on large screens."""
+def indicators_ui(page: str) -> TagList:
+    """`page`'s tiles ("social" or "economic"), below its heading: two per
+    row on large screens."""
     half = {"sm": 4, "md": 8, "lg": 8}
-    return TagList(sc.carbon_grid(*[sc.carbon_column(_chart_tile(key), width=half) for key in CHARTS["social"]], row_gap=7))
+    return TagList(sc.carbon_grid(*[sc.carbon_column(_chart_tile(page, key), width=half) for key in CHARTS[page]], row_gap=7))
+
+
+def view_calc(input, region: Callable[[], str]) -> Callable[[], str]:
+    """The view a page's charts show (call from its module server): "regions"
+    only while the region is World and the switcher (input `view`, see
+    ui.view_switcher()) is on Regions. Picking a single region resets the
+    switcher, so World starts with countries again (R's indicator_view())."""
+
+    def switcher() -> str:
+        return input.view() if "view" in input else "countries"
+
+    @reactive.effect
+    @reactive.event(region, ignore_init=True)
+    def _reset():
+        if region() != WORLD_REGION and switcher() == "regions":
+            sc.update_carbon_content_switcher("view", "countries")
+
+    @reactive.calc
+    def view() -> str:
+        return "regions" if region() == WORLD_REGION and switcher() == "regions" else "countries"
+
+    return view
 
 
 @module.server
-def social_server(input, output, session, countries: Callable[[], pd.DataFrame]) -> None:
-    """`countries`: the region's countries (a reactive)."""
+def indicators_server(
+    input, output, session, page: str, countries: Callable[[], pd.DataFrame], region: Callable[[], str]
+) -> None:
+    """`page`: "social" or "economic"; `countries`: the region's countries
+    (a reactive); `region`: the header's region."""
+    view = view_calc(input, region)
 
     def chart_outputs(key: str) -> None:
         @reactive.calc
         def result() -> dict:
             try:
-                return social_chart(key, countries())
+                return page_chart(page, key, countries(), view=view())
             except ApiError as e:
                 return {"figure": None, "caption": None, "empty": e.message}
 
@@ -90,5 +121,5 @@ def social_server(input, output, session, countries: Callable[[], pd.DataFrame])
             caption = result()["caption"]
             return source_caption(caption) if caption else None
 
-    for key in CHARTS["social"]:
+    for key in CHARTS[page]:
         chart_outputs(key)

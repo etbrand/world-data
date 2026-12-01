@@ -85,8 +85,8 @@ fetch_wb_indicator <- function(key) {
 }
 
 # Seconds to wait for a World Bank response: a request the API hasn't
-# answered recently can take over 10 seconds
-worldbank_timeout <- 30
+# answered recently can take tens of seconds (27s seen)
+worldbank_timeout <- 60
 
 # For a World Bank response in a shape the app can't read
 wb_unreadable_message <- "The World Bank API sent data the app couldn't read. Try again later."

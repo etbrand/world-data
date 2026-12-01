@@ -56,7 +56,8 @@ ROW_LAYOUT = {
     "margin": 48,  # top + bottom space, including x-axis labels
     "min_height": 280,  # px, so charts with few rows aren't squashed
     "font_size": 12,  # label-01, like every chart label (DESIGN.md)
-    "max_label_chars": 24,
+    # R truncates at 24 x 7px; IBM Plex at 12px averages ~6px, so 28 fit
+    "max_label_chars": 28,
 }
 
 
@@ -491,13 +492,22 @@ def histogram_chart(bins: pd.DataFrame, label: str) -> dict[str, Any]:
 # Trend lines ----------------------------------------------------------------------
 
 
-def trend_chart(trends: dict, label: str, digits: int = 1, reference: str = "Regional median") -> dict[str, Any]:
+def trend_chart(
+    trends: dict, label: str, digits: int = 1, reference: str = "Regional median", colors: Optional[list[str]] = None
+) -> dict[str, Any]:
     """A faint line per country and the regional median in blue. `trends`
-    comes from yearly_trends(). Hover a line to see which country it is."""
+    comes from yearly_trends(). Hover a line to see which country it is.
+
+    With `colors` (one per line, e.g. for the seven regions from
+    regions.region_trends()), each line gets its own color and a legend entry
+    below the chart, and the reference line, named `reference`, is drawn in
+    HIGHLIGHT_COLOR."""
     series, median = trends["series"], trends["median"]
+    colored = colors is not None
     hover = f"<b>%{{fullData.name}}</b><br>%{{x}}: %{{y:.{digits}f}}<extra></extra>"
     data_traces = []
-    for name, d in series.groupby("name", sort=False):
+    for i, (name, d) in enumerate(series.groupby("name", sort=False)):
+        line = {"color": colors[i % len(colors)], "width": 2} if colored else {"color": SOCIAL_MUTED, "width": 1}
         data_traces.append(
             {
                 "type": "scatter",
@@ -505,9 +515,9 @@ def trend_chart(trends: dict, label: str, digits: int = 1, reference: str = "Reg
                 "name": name,
                 "x": d["year"].tolist(),
                 "y": d["value"].astype(float).tolist(),
-                "line": {"color": SOCIAL_MUTED, "width": 1},
-                "opacity": 0.5,
-                "showlegend": False,
+                "line": line,
+                "opacity": 1 if colored else 0.5,
+                "showlegend": colored,
                 "hovertemplate": hover,
             }
         )
@@ -518,17 +528,23 @@ def trend_chart(trends: dict, label: str, digits: int = 1, reference: str = "Reg
             "name": reference,
             "x": median["year"].tolist(),
             "y": median["value"].astype(float).tolist(),
-            "line": {"color": PLOT_COLORS["bar"], "width": 3},
+            "line": {"color": HIGHLIGHT_COLOR if colored else PLOT_COLORS["bar"], "width": 3},
             "hovertemplate": hover,
         }
     )
 
     years = pd.concat([series["year"], median["year"]])
-    height, top, bottom = FIXED_CHART_HEIGHT, 32, 32
+    # A legend entry per line goes below the chart, where it can wrap
+    height, top, bottom = FIXED_CHART_HEIGHT + (56 if colored else 0), 32, 88 if colored else 32
+    legend = (
+        {"orientation": "h", "x": 0, "xanchor": "left", "y": -0.12, "yanchor": "top", "font": {"color": PLOT_COLORS["text"], "size": 12}}
+        if colored
+        else _legend_above(height, top, bottom, gap=4)
+    )
     layout = base_layout(height)
     layout.update(
         showlegend=True,
-        legend=_legend_above(height, top, bottom, gap=4),
+        legend=legend,
         hovermode="closest",
         margin={"l": 48, "r": 24, "t": top, "b": bottom},
         xaxis=value_axis(None, range=[int(years.min()), int(years.max())], tickformat="d"),

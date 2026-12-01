@@ -95,8 +95,9 @@ def test_the_figure_is_plain_json():
 
 
 def test_helpers():
-    assert truncate_label("Saint Vincent and the Grenadines") == "Saint Vincent and the G…"
-    assert len(truncate_label("Saint Vincent and the Grenadines")) == 24
+    assert truncate_label("Saint Vincent and the Grenadines") == "Saint Vincent and the Grena…"
+    assert len(truncate_label("Saint Vincent and the Grenadines")) == 28
+    assert truncate_label("Middle East & North Africa") == "Middle East & North Africa"
     assert nice_range([51.2, 86.4]) == [50, 90]
     with pytest.raises(ValueError, match="can't contain commas"):
         light_dark("rgba(0,0,0,1)", "#000")

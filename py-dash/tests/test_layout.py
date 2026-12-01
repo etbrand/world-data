@@ -31,3 +31,25 @@ def test_framework_placeholder_is_filled_in():
     about = next(p for p in PAGES if p["route"] == "about")
     assert "Carbon Design System to Dash," in about["lead"]
     assert "{" not in about["lead"]
+
+
+def test_the_about_page_has_dashs_text():
+    from worlddata.about import about_markdown, content
+
+    text = str(content())
+    assert "Select the button next to a country's name to open its profile" in text
+    assert "bindings for Dash that" in text
+    assert about_markdown("x").link_target == "_blank"
+
+
+def test_table_rows_have_flags_and_numbers():
+    import pandas as pd
+
+    from worlddata.glance import table_column, table_data
+
+    rows = table_data(pd.DataFrame({"iso3": ["ALB"], "name": ["Albania"], "flag": ["https://x/f.svg"], "population": [2349580.0], "gini": [float("nan")]}))
+    assert rows[0]["flag"].src == "https://x/f.svg"
+    assert rows[0]["population"] == 2349580.0 and rows[0]["gini"] is None
+    assert table_column("flag")["sortable"] is False
+    assert table_column("population")["format"].to_plotly_json()["specifier"] == ",.0f"
+    assert table_column("name")["action_icon"] is not None

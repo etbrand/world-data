@@ -284,19 +284,25 @@ p.with-icon {
   gap: var(--cds-spacing-02, 0.25rem);
 }
 
-.about-list {
+/* The About page's Markdown (about.md), in its tiles and accordion: each
+   app's Markdown renderer gives plain paragraphs and lists */
+.about-text ul {
   list-style: disc;
   padding-left: var(--cds-spacing-05, 1rem);
 }
 
-.about-list li+li {
+.about-text li+li {
   margin-top: var(--cds-spacing-03, 0.5rem);
 }
 
-/* Paragraphs and lists in the About page's tiles and accordion */
-#about p+p,
-#about p+ul,
-#about ul+p {
+.about-text p,
+.about-text ul {
+  margin: 0;
+}
+
+.about-text p+p,
+.about-text p+ul,
+.about-text ul+p {
   margin-top: var(--cds-spacing-05, 1rem);
 }
 /* Notice when the country data couldn't be loaded (mod_data_status.R):
@@ -322,6 +328,13 @@ p.with-icon {
 .indicator-chart-area .indicator-notice {
   position: absolute;
   inset: 0 0 auto;
+}
+
+/* The Dash version's same-indicator state (worlddata/compare.py): the chart
+   and the caption after it are invisible but keep their space */
+.indicator-chart-area--same .js-plotly-plot,
+.indicator-chart-area--same + * {
+  visibility: hidden;
 }
 
 .indicator-notice cds-inline-notification {

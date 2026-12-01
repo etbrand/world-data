@@ -21,6 +21,11 @@ TARGETS = {
         "r-shiny/inst/content.json",
         "py-common/worlddata_core/content.json",
     ],
+    # The About page's prose (Markdown), next to content.json
+    "about.md": [
+        "r-shiny/inst/about.md",
+        "py-common/worlddata_core/about.md",
+    ],
     # The Python versions' chart script (Plotly); R draws with ECharts
     "js": [
         "py-shiny/www/js",

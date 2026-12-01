@@ -1,5 +1,69 @@
-carbonite_url <- "https://github.com/etbrand/carbonite"
-worldbank_data_url <- "https://data.worldbank.org"
+# The About page. Its prose is inst/about.md (Markdown) and its structured
+# parts content$about, copies of the repository's shared/ files (edit those,
+# then run `python scripts/sync_shared.py` from the repository root). The
+# Python versions read them in py-common's worlddata_core/about.py.
+
+about_content <- content$about
+
+# about.md's parts, by "# " heading: list(intro = Markdown before the first
+# "## ", items = list(list(title, body), ...)), without HTML comments. As
+# Python's parse_about().
+parse_about <- function(text) {
+  text <- gsub("(?s)<!--.*?-->", "", paste(text, collapse = "\n"), perl = TRUE)
+  parts <- list()
+  part <- NULL
+  item <- NULL
+  lines <- character()
+  flush <- function() {
+    body <- trimws(paste(lines, collapse = "\n"))
+    if (!is.null(item)) {
+      parts[[part]]$items[[length(parts[[part]]$items) + 1]] <<- list(title = item, body = body)
+    } else if (!is.null(part)) {
+      parts[[part]]$intro <<- body
+    }
+  }
+  for (line in strsplit(text, "\n", fixed = TRUE)[[1]]) {
+    if (startsWith(line, "# ") || startsWith(line, "## ")) {
+      flush()
+      lines <- character()
+      if (startsWith(line, "# ")) {
+        part <- trimws(substring(line, 3))
+        item <- NULL
+        parts[[part]] <- list(intro = "", items = list())
+      } else {
+        item <- trimws(substring(line, 4))
+      }
+    } else {
+      lines <- c(lines, line)
+    }
+  }
+  flush()
+  parts
+}
+
+# about.md's parts (parse_about()), filled in
+about_text <- function() {
+  path <- system.file("about.md", package = "worlddata")
+  parts <- parse_about(readLines(path, encoding = "UTF-8", warn = FALSE))
+  lapply(parts, function(part) {
+    list(
+      intro = content_text(part$intro),
+      items = lapply(part$items, function(i) list(title = i$title, body = content_text(i$body)))
+    )
+  })
+}
+
+# Markdown as HTML, in a div that spaces its paragraphs and lists
+# (.about-text in styles.css). Every link opens in a new tab.
+about_markdown <- function(text, class = NULL) {
+  html <- as.character(shiny::markdown(text))
+  html <- gsub(
+    "<a href=", "<a target=\"_blank\" rel=\"noopener noreferrer\" href=",
+    html,
+    fixed = TRUE
+  )
+  htmltools::div(class = paste(c("about-text", class), collapse = " "), htmltools::HTML(html))
+}
 
 # Clickable tile linking to an external site
 about_link_tile <- function(title, icon, description, href) {
@@ -9,7 +73,7 @@ about_link_tile <- function(title, icon, description, href) {
     htmltools::p(
       class = "about-tile-link with-icon",
       htmltools::span(sub("^https://", "", href)),
-      carbonite::carbon_icon("launch", title = "Opens in a new tab")
+      carbonite::carbon_icon("launch", title = about_content$new_tab)
     ),
     href = href,
     target = "_blank",
@@ -29,26 +93,11 @@ external_link <- function(text, href) {
 
 # The APIs the app calls, for the structured list on the About page
 data_sources <- function() {
+  sources <- about_content$sources
   data.frame(
-    source = I(list(
-      external_link("World Bank Indicators API", worldbank_data_url),
-      external_link("Wikidata", "https://www.wikidata.org"),
-      external_link("Wikipedia", "https://en.wikipedia.org")
-    )),
-    provides = c(
-      paste(
-        "The list of countries and their regions, capitals, population, area and",
-        "Gini index, and every indicator on the Social indicators, Economic indicators",
-        "and Comparisons pages"
-      ),
-      "Each country's official languages, flag and Wikipedia article",
-      "Each country's summary, shown in its profile and when you expand a row of the Summary table"
-    ),
-    updates = c(
-      "Yearly; the app keeps a copy for up to a day",
-      "Edited continuously; the app keeps a copy for up to a day",
-      "Live articles; the app keeps a copy for up to an hour"
-    )
+    source = I(lapply(sources, function(s) external_link(s$source, s$href))),
+    provides = vapply(sources, `[[`, "", "provides"),
+    updates = vapply(sources, `[[`, "", "updates")
   )
 }
 
@@ -64,6 +113,12 @@ about_info_tile <- function(title, icon, ...) {
 about_panel <- function() {
   half <- c(sm = 4, md = 8, lg = 8)
   third <- c(sm = 4, md = 8, lg = 5)
+  # The data tiles' widths, in order: the last one has the most text
+  tile_widths <- list(third, third, c(sm = 4, md = 8, lg = 6))
+  sections <- about_content$sections
+  text <- about_text()
+  usage <- text[[sections$usage]]
+  data <- text[[sections$data]]
 
   # Each part has its own grid, so section spacing and the gap between tile
   # rows don't add up (DESIGN.md)
@@ -76,191 +131,35 @@ about_panel <- function() {
         page_heading(
           page_title("about"),
           page_lead("about"),
-          tags = carbonite::carbon_tag("Built with carbonite", type = "blue")
+          tags = carbonite::carbon_tag(about_content$tag, type = "blue")
         )
       )
     ),
     carbonite::carbon_grid(
       row_gap = 7,
-      carbonite::carbon_column(
-        width = half,
-        about_link_tile(
-          "carbonite on GitHub",
-          "logo--github",
-          paste(
-            "Source code, documentation and issue tracker for carbonite,",
-            "the Carbon Design System bindings for Shiny that power this app."
-          ),
-          carbonite_url
+      lapply(about_content$links, function(link) {
+        carbonite::carbon_column(
+          width = half,
+          about_link_tile(link$title, link$icon, content_text(link$description), link$href)
         )
-      ),
-      carbonite::carbon_column(
-        width = half,
-        about_link_tile(
-          "World Bank Open Data",
-          "api",
-          paste(
-            "Free and open data about the world's economies, which supplies",
-            "the countries, regions, and charts in the dashboard."
-          ),
-          worldbank_data_url
-        )
-      )
+      })
     ),
 
     # Using the app -----------------------------------------------------------
     page_section(
       carbonite::carbon_column(
         width = 16,
-        section_heading("Using the app"),
-        carbonite::carbon_accordion(
-          carbonite::carbon_accordion_item(
-            "Region",
-            open = TRUE,
-            htmltools::p(
-              "The region selector at the top right chooses which countries the ",
-              "At a glance, Social indicators, Economic indicators and Comparisons pages show: ",
-              htmltools::strong("World"),
-              " for every country, or one of the World Bank's seven regions."
-            ),
-            htmltools::p(
-              "The menu shortens one region's name: ",
-              htmltools::strong("Middle East & North Africa"),
-              " is the World Bank's Middle East, North Africa, Afghanistan & ",
-              "Pakistan region."
+        section_heading(sections$usage),
+        do.call(
+          carbonite::carbon_accordion,
+          lapply(seq_along(usage$items), function(i) {
+            item <- usage$items[[i]]
+            carbonite::carbon_accordion_item(
+              item$title,
+              open = i == 1,
+              about_markdown(item$body)
             )
-          ),
-          carbonite::carbon_accordion_item(
-            "At a glance",
-            htmltools::p(
-              "Four headline figures for the selected region: how many countries ",
-              "and territories it has, its population, the size of its economy and ",
-              "its life expectancy, each compared with the world. Below them are ",
-              "the Country list table and the Languages word cloud."
-            ),
-            htmltools::p(
-              "A region's GDP and life expectancy are the World Bank's figures for ",
-              "the region as a whole, which include estimates for countries with ",
-              "no figure of their own. Each callout shows the year its data is from."
-            )
-          ),
-          carbonite::carbon_accordion_item(
-            "Country list",
-            htmltools::p(
-              "A table with one row per country. Select the button next to a ",
-              "country's name to open its profile, or expand a row for its Wikipedia summary. Use ",
-              htmltools::strong("Table columns"),
-              " to pick which other details to show. Columns appear in the same ",
-              "order as in that list. Click a column header to sort by it."
-            )
-          ),
-          carbonite::carbon_accordion_item(
-            "Languages",
-            htmltools::p(
-              "A word cloud of the region's official languages. The bigger ",
-              "the word, the more countries have that official language. Hover ",
-              "over a word to see how many."
-            ),
-            htmltools::p(
-              "Many countries have more than one official language, and every ",
-              "one counts equally. Languages that are widely spoken but not ",
-              "official aren't included."
-            )
-          ),
-          carbonite::carbon_accordion_item(
-            "Social indicators",
-            htmltools::p(
-              "Four World Bank indicators for the countries in the selected region, ",
-              "each shown the way that best answers its question:"
-            ),
-            htmltools::tags$ul(
-              class = "about-list",
-              htmltools::tags$li(
-                htmltools::strong("Life expectancy"),
-                ": countries ranked by their latest value. For a region with more than 20, the highest and lowest 10, with a dashed line at the median of them all."
-              ),
-              htmltools::tags$li(
-                htmltools::strong("Internet use"),
-                ": each country's share around 2000 and now, ranked by the latest. For a region with more than 20, the highest and lowest 10, with a dashed line at the median latest value of them all."
-              ),
-              htmltools::tags$li(
-                htmltools::strong("Fertility rate"),
-                ": how many countries fall in each range."
-              ),
-              htmltools::tags$li(
-                htmltools::strong("Urban population"),
-                ": the trend since 2000. For a region with up to 10 countries, a line per ",
-                "country (hover to see which), with the median highlighted; for more, the median with a band covering the middle half of countries."
-              )
-            )
-          ),
-          carbonite::carbon_accordion_item(
-            "Countries or regions",
-            htmltools::p(
-              "When the region is ",
-              htmltools::strong("World"),
-              ", the Social indicators, Economic indicators and Comparisons pages have a switch between ",
-              htmltools::strong("Countries"),
-              " and ",
-              htmltools::strong("Regions"),
-              ". Regions compares the World Bank's seven regions, using the ",
-              "World Bank's own figures for each region and for the world as a ",
-              "whole, which is highlighted. These figures are weighted (for ",
-              "example, by population) and can include estimates for countries ",
-              "with no figure of their own."
-            ),
-            htmltools::p(
-              "A few charts change to suit seven regions: fertility is ranked ",
-              "rather than shown as a histogram, and urban population and ",
-              "inflation show a line for each region."
-            )
-          ),
-          carbonite::carbon_accordion_item(
-            "Economic indicators",
-            htmltools::p(
-              "Four more World Bank indicators, about the region's economies:"
-            ),
-            htmltools::tags$ul(
-              class = "about-list",
-              htmltools::tags$li(
-                htmltools::strong("Size of the economy"),
-                ": a rectangle per country, sized by its GDP in US dollars, ",
-                "labeled with its share of the region's total."
-              ),
-              htmltools::tags$li(
-                htmltools::strong("Inflation"),
-                ": the median yearly rise in consumer prices since 2000, with a ",
-                "band covering the middle half of countries. Hover over a year to ",
-                "see the numbers."
-              ),
-              htmltools::tags$li(
-                htmltools::strong("Economic growth"),
-                ": real GDP growth for each country and year since 2005, red when ",
-                "the economy shrank and blue when it grew. Countries are ranked by ",
-                "their average yearly growth, compounded over the period; for a ",
-                "region with more than 20, the highest and lowest 10."
-              ),
-              htmltools::tags$li(
-                htmltools::strong("Unemployment"),
-                ": countries ranked by their latest unemployment rate (International ",
-                "Labour Organization estimates). For a region with more than 20, the ",
-                "highest and lowest 10, with a dashed line at the median of them all."
-              )
-            )
-          ),
-          carbonite::carbon_accordion_item(
-            "Comparisons",
-            htmltools::p(
-              "A bubble chart of any two World Bank indicators, one on each axis, ",
-              "with a bubble per country sized by its population. Choose the ",
-              "indicators with ",
-              htmltools::strong("Horizontal axis"),
-              " and ",
-              htmltools::strong("Vertical axis"),
-              "; the bubbles move to their new places when you do. Each country ",
-              "shows its most recent value of each indicator."
-            )
-          )
+          })
         )
       )
     ),
@@ -269,33 +168,15 @@ about_panel <- function() {
     page_section(
       carbonite::carbon_column(
         width = 16,
-        section_heading("About the data"),
-        htmltools::p(
-          class = "prose",
-          "The list of countries and nearly all the numbers come from the ",
-          htmltools::a(
-            "World Bank",
-            href = worldbank_data_url,
-            target = "_blank",
-            rel = "noopener noreferrer",
-            .noWS = "after"
-          ),
-          ", so the table and every chart cover the same countries. Wikidata ",
-          "adds the details the World Bank doesn't have. None of these ",
-          "services needs an API key, and the app keeps a copy of the country ",
-          "list for a day, so changing the region is instant."
-        ),
+        section_heading(sections$data),
+        about_markdown(data$intro, class = "prose"),
         htmltools::h3(
-          "Data sources",
+          sections$sources,
           class = "subsection-heading cds--type-heading-03"
         ),
         carbonite::carbon_structured_list(
           data_sources(),
-          columns = c(
-            source = "Source",
-            provides = "What the app uses it for",
-            updates = "How current"
-          )
+          columns = unlist(about_content$source_columns)
         )
       )
     ),
@@ -303,49 +184,13 @@ about_panel <- function() {
     carbonite::carbon_grid(
       row_gap = 7,
       class = "page-group",
-      carbonite::carbon_column(
-        width = third,
-        about_info_tile(
-          "What the app uses",
-          "list--bulleted",
-          htmltools::tags$ul(
-            class = "about-list",
-            htmltools::tags$li("Country name and region"),
-            htmltools::tags$li("Capital city"),
-            htmltools::tags$li("Population (most recent value)"),
-            htmltools::tags$li("Area in km²"),
-            htmltools::tags$li("Official languages"),
-            htmltools::tags$li("Gini index (most recent value)")
-          )
+      lapply(seq_along(data$items), function(i) {
+        item <- data$items[[i]]
+        carbonite::carbon_column(
+          width = tile_widths[[i]],
+          about_info_tile(item$title, about_content$tiles[[item$title]], about_markdown(item$body))
         )
-      ),
-      carbonite::carbon_column(
-        width = third,
-        about_info_tile(
-          "Missing values",
-          "help",
-          htmltools::p(
-            "Not every country has every detail. For example, some ",
-            "territories have no capital or no Gini index."
-          ),
-          htmltools::p(
-            "Missing values show as a dash (—) in the table and are left out of the charts."
-          )
-        )
-      ),
-      carbonite::carbon_column(
-        width = c(sm = 4, md = 8, lg = 6),
-        about_info_tile(
-          "Countries and territories",
-          "earth",
-          htmltools::p(
-            "The list is based on the World Bank's 217 economies, which include ",
-            "territories as well as countries. Regions, names, and status ",
-            "classifications follow the World Bank's data (with some formal names ",
-            "shortened) and do not reflect the views of the developer."
-          )
-        )
-      )
+      })
     )
   )
 }

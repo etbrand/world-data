@@ -6,13 +6,22 @@ import dash
 import dash_carbonite as dc
 from dash import html
 
-from . import glance, social
+from . import about, compare, glance, indicators, views
 from .content import APP_TITLE, PAGES, REGION_CHOICES, WORLD_REGION
 
 FAVICON = "/assets/favicon.svg"
 
 # Each ported page's content below its heading, by route
-PAGE_CONTENT = {"at-a-glance": glance.content, "social": social.content}
+PAGE_CONTENT = {
+    "at-a-glance": glance.content,
+    "social": lambda: indicators.content("social"),
+    "economic": lambda: indicators.content("economic"),
+    "compare": compare.content,
+    "about": about.content,
+}
+
+# Tags under a page's title, by route
+PAGE_TAGS = {"about": about.page_tag}
 
 
 def path(route: str) -> str:
@@ -20,21 +29,29 @@ def path(route: str) -> str:
     return "/" if route == PAGES[0]["route"] else f"/{route}"
 
 
-def page_heading(title: str, lead: str) -> dc.Grid:
+def page_heading(title: str, lead: str, *extra, page_tags=None) -> dc.Grid:
     """A page's title and lead (intro paragraph), styled per DESIGN.md, in a
-    full-width grid column (r-shiny/R/utils.R's page_heading())."""
+    full-width grid column (r-shiny/R/utils.R's page_heading()); `extra`
+    below the lead, `page_tags` (e.g. a dc.Tag) between the title and the
+    lead."""
     return dc.Grid(
         dc.Column(
             html.Div(
                 [
                     html.H1(title, className="page-title cds--type-heading-06"),
+                    *([html.Div(page_tags, className="page-heading__tags")] if page_tags is not None else []),
                     html.P(lead, className="page-lead cds--type-body-02"),
+                    *extra,
                 ],
                 className="page-heading",
             ),
             width=16,
         )
     )
+
+
+# Pages with the Countries/Regions switcher (views.py)
+VIEW_PAGES = ("social", "economic", "compare")
 
 
 def region_options() -> list[dict]:
@@ -59,7 +76,15 @@ def register_pages() -> None:
             title=APP_TITLE,
             icon=page["icon"],
             order=order,
-            layout=[page_heading(page["title"], page["lead"]), *PAGE_CONTENT.get(page["route"], list)()],
+            layout=[
+                page_heading(
+                    page["title"],
+                    page["lead"],
+                    *([views.view_switcher(page["route"])] if page["route"] in VIEW_PAGES else []),
+                    page_tags=PAGE_TAGS[page["route"]]() if page["route"] in PAGE_TAGS else None,
+                ),
+                *PAGE_CONTENT.get(page["route"], list)(),
+            ],
         )
 
 
@@ -73,6 +98,9 @@ def app_layout() -> dc.Page:
             id="region",
             options=region_options(),
             value=WORLD_REGION,
+            # Named for screen readers, not shown: the header has no room
+            label="Region",
+            hide_label=True,
             size="sm",
             className="header-region",
         ),

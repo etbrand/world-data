@@ -2,32 +2,9 @@
 # the selected region, each with the chart type that fits its question (and
 # none repeated from the Social indicators page).
 
-economic_charts <- list(
-  gdp = list(
-    indicator = "gdp",
-    title = "Size of the economy",
-    question = "Which economies are biggest, and what share of the total do they make up?",
-    icon = "chart--treemap"
-  ),
-  inflation = list(
-    indicator = "inflation",
-    title = "Inflation",
-    question = "How fast have prices risen, and how much does that vary?",
-    icon = "currency"
-  ),
-  growth = list(
-    indicator = "gdp_growth",
-    title = "Economic growth",
-    question = "Which years were good or bad for growth?",
-    icon = "growth"
-  ),
-  unemployment = list(
-    indicator = "unemployment",
-    title = "Unemployment",
-    question = "Where is unemployment highest?",
-    icon = "user--multiple"
-  )
-)
+# Each chart's indicator, title, question and icon, from the text shared with
+# the Python versions (shared/content.json)
+economic_charts <- content$charts$economic
 
 mod_economic_ui <- function(id) {
   ns <- shiny::NS(id)

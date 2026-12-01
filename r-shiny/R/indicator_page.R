@@ -55,8 +55,8 @@ indicator_page_heading <- function(ns, title, ...) {
           class = "view-switcher",
           carbonite::carbon_content_switcher(
             ns("view"),
-            carbonite::carbon_switch("countries", "Countries"),
-            carbonite::carbon_switch("regions", "Regions"),
+            carbonite::carbon_switch("countries", content$view$countries),
+            carbonite::carbon_switch("regions", content$view$regions),
             size = "sm"
           )
         )
@@ -117,7 +117,7 @@ indicator_charts_server <- function(charts, specs, countries, output, session,
         message <- if (inherits(d, "api_error")) {
           conditionMessage(d)
         } else if (!has_data(d) && by_region()) {
-          "The World Bank has no regional figures for this indicator."
+          content$view$no_data
         } else if (!has_data(d)) {
           "None of the countries in this region have data for this indicator."
         }

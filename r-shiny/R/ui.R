@@ -12,7 +12,9 @@ ui <- function() {
       choices = region_choices,
       selected = world_region,
       size = "sm",
-      `aria-label` = "Region",
+      # Named for screen readers, not shown: the header has no room
+      label = "Region",
+      hide_label = TRUE,
       class = "header-region"
     ),
     # A link per page, in content.json's order, with its label and icon
@@ -25,7 +27,7 @@ ui <- function() {
     carbonite::carbon_panel(
       "at-a-glance",
       htmltools::tags$head(
-        htmltools::tags$link(rel = "stylesheet", href = "www/styles.css?v=19"),
+        htmltools::tags$link(rel = "stylesheet", href = "www/styles.css?v=21"),
         # Bump `v` when the icon changes
         htmltools::tags$link(
           rel = "shortcut icon",

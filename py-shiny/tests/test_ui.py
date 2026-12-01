@@ -32,3 +32,12 @@ def test_framework_placeholder_is_filled_in():
     about = next(p for p in PAGES if p["route"] == "about")
     assert "Carbon Design System to Shiny for Python," in about["lead"]
     assert "{" not in about["lead"]
+
+
+def test_the_about_page_renders_its_markdown():
+    html = rendered()
+    assert "<strong>World</strong>" in html
+    assert "Select the button next to a country&#39;s name" in html or "Select the button next to a country's name" in html
+    assert '<a target="_blank" rel="noopener noreferrer" href="https://data.worldbank.org">World Bank</a>' in html
+    assert "bindings for Shiny for Python that" in html
+    assert "page-group" in html

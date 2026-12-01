@@ -2,6 +2,9 @@
 # selected region (or, for the whole world, the World Bank's regions), as a
 # bubble chart of one indicator against another
 
+# The page's selects and messages (shared/content.json)
+compare_text <- content$compare
+
 mod_indicators_ui <- function(id) {
   ns <- shiny::NS(id)
   choices <- wb_indicator_choices()
@@ -21,15 +24,15 @@ mod_indicators_ui <- function(id) {
             class = "indicator-controls",
             carbonite::carbon_select(
               ns("x"),
-              label = "Horizontal axis",
+              label = compare_text$x_label,
               choices = choices,
-              selected = "gdp_per_capita"
+              selected = compare_text$x_default
             ),
             carbonite::carbon_select(
               ns("y"),
-              label = "Vertical axis",
+              label = compare_text$y_label,
               choices = choices,
-              selected = "life_expectancy"
+              selected = compare_text$y_default
             )
           ),
           shiny::uiOutput(ns("status")),
@@ -121,9 +124,9 @@ mod_indicators_server <- function(id, countries, region = NULL) {
       message <- if (inherits(d, "api_error")) {
         conditionMessage(d)
       } else if (!any(has_both(d)) && by_region()) {
-        "The World Bank has no regional figures for both indicators."
+        content$view$compare_no_data
       } else if (!any(has_both(d))) {
-        "None of the countries in this region have data for both indicators."
+        compare_text$no_data
       }
       if (!is.null(message)) {
         htmltools::tagList(
@@ -237,11 +240,8 @@ same_indicator_notice <- function(key) {
   htmltools::div(
     class = "indicator-notice",
     carbonite::carbon_inline_notification(
-      title = "Choose two different indicators",
-      subtitle = sprintf(
-        "Both axes show %s. Pick a different indicator for one of them to compare the two.",
-        wb_indicators[[key]]$label
-      ),
+      title = compare_text$same_title,
+      subtitle = gsub("{indicator}", wb_indicators[[key]]$label, compare_text$same_message, fixed = TRUE),
       kind = "warning",
       close_button = FALSE
     )

@@ -61,6 +61,23 @@
     },
     "search_placeholder": "Search countries"
   },
+  "view": {
+    "_comment": "The indicator pages' switcher (shown when the region is World) between comparing countries and comparing the World Bank's regions, and the Regions view's messages when the World Bank has no regional figures.",
+    "countries": "Countries",
+    "regions": "Regions",
+    "no_data": "The World Bank has no regional figures for this indicator.",
+    "compare_no_data": "The World Bank has no regional figures for both indicators."
+  },
+  "compare": {
+    "_comment": "The Comparisons page: its two indicator selects (labels and the indicators shown at first), the warning when both pick the same indicator ({indicator} is its label), and the message when no country has both.",
+    "x_label": "Horizontal axis",
+    "y_label": "Vertical axis",
+    "x_default": "gdp_per_capita",
+    "y_default": "life_expectancy",
+    "same_title": "Choose two different indicators",
+    "same_message": "Both axes show {indicator}. Pick a different indicator for one of them to compare the two.",
+    "no_data": "None of the countries in this region have data for both indicators."
+  },
   "profile": {
     "_comment": "A country's profile (a modal opened from the country table): its labels and key facts' names. `open` labels the table's button that opens it.",
     "label": "Country profile",
@@ -92,6 +109,12 @@
       "internet": { "indicator": "internet", "title": "Internet use", "question": "How has internet use grown since 2000?", "icon": "wifi" },
       "fertility": { "indicator": "fertility", "title": "Fertility rate", "question": "How many children do women have, across the region?", "icon": "chart--histogram" },
       "urban": { "indicator": "urban", "title": "Urban population", "question": "How quickly are people moving to cities?", "icon": "building" }
+    },
+    "economic": {
+      "gdp": { "indicator": "gdp", "title": "Size of the economy", "question": "Which economies are biggest, and what share of the total do they make up?", "icon": "chart--treemap" },
+      "inflation": { "indicator": "inflation", "title": "Inflation", "question": "How fast have prices risen, and how much does that vary?", "icon": "currency" },
+      "growth": { "indicator": "gdp_growth", "title": "Economic growth", "question": "Which years were good or bad for growth?", "icon": "growth" },
+      "unemployment": { "indicator": "unemployment", "title": "Unemployment", "question": "Where is unemployment highest?", "icon": "user--multiple" }
     }
   },
   "country_names": {
@@ -127,6 +150,48 @@
     "VIR": "U.S. Virgin Islands",
     "VNM": "Vietnam",
     "YEM": "Yemen"
+  },
+  "about": {
+    "_comment": "The About page's structured parts; its prose is in about.md.",
+    "tag": "Built with carbonite",
+    "sections": { "usage": "Using the app", "data": "About the data", "sources": "Data sources" },
+    "links": [
+      {
+        "title": "carbonite on GitHub",
+        "icon": "logo--github",
+        "description": "Source code, documentation and issue tracker for carbonite, the Carbon Design System bindings for {framework} that power this app.",
+        "href": "https://github.com/etbrand/carbonite"
+      },
+      {
+        "title": "World Bank Open Data",
+        "icon": "api",
+        "description": "Free and open data about the world's economies, which supplies the countries, regions, and charts in the dashboard.",
+        "href": "https://data.worldbank.org"
+      }
+    ],
+    "new_tab": "Opens in a new tab",
+    "source_columns": { "source": "Source", "provides": "What the app uses it for", "updates": "How current" },
+    "sources": [
+      {
+        "source": "World Bank Indicators API",
+        "href": "https://data.worldbank.org",
+        "provides": "The list of countries and their regions, capitals, population, area and Gini index, and every indicator on the Social indicators, Economic indicators and Comparisons pages",
+        "updates": "Yearly; the app keeps a copy for up to a day"
+      },
+      {
+        "source": "Wikidata",
+        "href": "https://www.wikidata.org",
+        "provides": "Each country's official languages, flag and Wikipedia article",
+        "updates": "Edited continuously; the app keeps a copy for up to a day"
+      },
+      {
+        "source": "Wikipedia",
+        "href": "https://en.wikipedia.org",
+        "provides": "Each country's summary, shown in its profile and when you expand a row of the Country list table",
+        "updates": "Live articles; the app keeps a copy for up to an hour"
+      }
+    ],
+    "tiles": { "What the app uses": "list--bulleted", "Missing values": "help", "Countries and territories": "earth" }
   },
   "pages": [
     {

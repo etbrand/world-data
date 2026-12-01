@@ -438,7 +438,7 @@
       "Description": "'shiny' bindings for IBM's 'Carbon Design System' <https://www.carbondesignsystem.com/>. Wraps the 'Carbon' web components ('@carbon/web-components') as 'shiny' inputs, outputs, and layouts.",
       "License": "MIT + file LICENSE",
       "Copyright": "See the file inst/COPYRIGHTS for the copyright holders and licenses of the bundled Carbon Design System code and fonts.",
-      "URL": "https://github.com/etbrand/carbonite",
+      "URL": "https://etbrand.github.io/carbonite/r/, https://github.com/etbrand/carbonite",
       "BugReports": "https://github.com/etbrand/carbonite/issues",
       "Depends": [
         "R (>= 4.1.0)"
@@ -458,17 +458,15 @@
       ],
       "Config/testthat/edition": "3",
       "Config/roxygen2/version": "8.1.1",
-      "RemoteType": "github",
-      "RemoteHost": "api.github.com",
-      "RemoteRepo": "carbonite",
-      "RemoteUsername": "etbrand",
-      "RemotePkgRef": "etbrand/carbonite/r-shiny",
-      "RemoteRef": "HEAD",
-      "RemoteSha": "ea05c32a072eb0bf615ad90e2bf5764586685545",
-      "RemoteSubdir": "r-shiny",
-      "NeedsCompilation": "no",
       "Author": "Evan Brand [aut, cre, cph], IBM Corp. [cph] (Carbon Design System assets)",
-      "Maintainer": "Evan Brand <etbrand@gmail.com>"
+      "Maintainer": "Evan Brand <etbrand@gmail.com>",
+      "RemoteType": "github",
+      "RemoteUsername": "etbrand",
+      "RemoteRepo": "carbonite",
+      "RemoteSubdir": "r-shiny",
+      "RemoteRef": "HEAD",
+      "RemoteSha": "2797e8fc4652490b09230971a7cdce57a5c6f7a8",
+      "RemoteHost": "api.github.com"
     },
     "cli": {
       "Package": "cli",

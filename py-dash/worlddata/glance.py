@@ -4,15 +4,15 @@ country's Wikipedia summary, and clicking a name opens its profile) and the
 languages word cloud. The port of r-shiny/R/mod_glance.R and the table parts
 of r-shiny/R/server.R, ui.R, table_details.R and country_profile.R.
 
-Dash's DataTable differs from the Shiny packages' table: its cells hold
-values, not components, and it has no per-column formatting. So numbers show
-unformatted (but sort as numbers), missing values are blank, and there's no
-Flag column (an image can't go in a cell)."""
+Cells hold values (numbers stay numbers, so they sort as numbers), formatted
+by their column's `format` (dash_table's Format, which also shows missing
+values as a dash), or components (the flags)."""
 
 from typing import Any, Optional
 
 import dash_carbonite as dc
 from dash import Input, Output, State, callback, html, no_update
+from dash.dash_table.Format import Format, Group, Scheme
 
 from worlddata_core.content import WORLD_REGION
 from worlddata_core.countries import fetch_data
@@ -20,6 +20,7 @@ from worlddata_core.errors import ApiError
 from worlddata_core.glance import (
     COLUMN_LABELS,
     GLANCE,
+    MISSING_LABEL,
     PROFILE,
     WIKIPEDIA,
     country_facts,
@@ -33,12 +34,11 @@ from worlddata_core.wikipedia import fetch_wikipedia_summaries, wikipedia_title
 from worlddata_core.worldbank import fetch_wb_indicator
 
 TABS = GLANCE["tabs"]
-# Flags are images, which DataTable cells can't show
-PICKER_CHOICES = {k: v for k, v in GLANCE["column_picker"]["choices"].items() if k != "flag"}
-PICKER_SELECTED = [c for c in GLANCE["column_picker"]["selected"] if c in PICKER_CHOICES]
-
-# Integers: shown without ".0"
+# Whole numbers, with thousands separators; other columns as they are. Both
+# show missing values as a dash.
 WHOLE_NUMBERS = {"population", "area"}
+NUMBER_FORMAT = Format(group=Group.yes, precision=0, scheme=Scheme.fixed, nully=MISSING_LABEL)
+PLAIN_FORMAT = Format(nully=MISSING_LABEL)
 
 
 def tab_label(text: str, icon: str) -> html.Span:
@@ -133,19 +133,31 @@ def profile_content(country: dict) -> html.Div:
 
 def table_data(countries) -> list[dict]:
     """The table's rows: every column, keyed by ISO3 code; numbers as numbers
-    (sorting numerically), whole ones as ints."""
+    (sorting numerically), flags as images."""
     rows = []
     for record in countries.to_dict("records"):
         row = {}
         for key, value in record.items():
             if value is None or (isinstance(value, float) and value != value):
                 row[key] = None
-            elif key in WHOLE_NUMBERS:
-                row[key] = int(round(value))
+            elif key == "flag":
+                # (Dash's Img has no `loading`, so flags can't load lazily)
+                row[key] = html.Img(className="table-flag", src=value, alt="Flag", height=16)
             else:
                 row[key] = value
         rows.append(row)
     return rows
+
+
+def table_column(column: str) -> dict:
+    """A column of the table: the name has a button opening the profile."""
+    spec: dict = {"id": column, "name": COLUMN_LABELS[column]}
+    if column == "flag":
+        return {**spec, "sortable": False}
+    spec["format"] = NUMBER_FORMAT if column in WHOLE_NUMBERS else PLAIN_FORMAT
+    if column == "name":
+        spec.update(action=True, action_icon=dc.icon("launch"), action_label=PROFILE["open"])
+    return spec
 
 
 @callback(
@@ -163,17 +175,14 @@ def update_table(region, selected):
         countries = fetch_data(region)
     except ApiError as e:
         return [], [], table_title(region), e.message, {}, []
-    columns = [c for c in table_column_names(selected or []) if c != "flag"]
+    columns = table_column_names(selected or [])
     # Every row can expand: its details load when it's first opened (below)
     details = {iso3: html.Div("Loading…", className="wiki-details wiki-details--empty cds--type-body-01") for iso3 in countries["iso3"]}
     return (
         table_data(countries),
-        [
-            {"id": c, "name": COLUMN_LABELS[c], **({"action": True, "action_label": PROFILE["open"]} if c == "name" else {})}
-            for c in columns
-        ],
+        [table_column(c) for c in columns],
         table_title(region),
-        f"{len(countries)} countries and territories · Open a country's profile by clicking its name · Sources: World Bank, Wikidata",
+        f"{len(countries)} countries and territories · Open a country's profile with the button next to its name · Sources: World Bank, Wikidata",
         details,
         [],
     )
@@ -254,7 +263,7 @@ def content() -> list:
             # tab-content: space below the tabs (DESIGN.md). The name is always
             # the first column, so it isn't a choice.
             html.Div(
-                dc.MultiSelect(id="columns", label=GLANCE["column_picker"]["label"], options=PICKER_CHOICES, value=PICKER_SELECTED),
+                dc.MultiSelect(id="columns", label=GLANCE["column_picker"]["label"], options=GLANCE["column_picker"]["choices"], value=GLANCE["column_picker"]["selected"]),
                 className="tab-content country-list-columns",
             ),
             dc.DataTable(

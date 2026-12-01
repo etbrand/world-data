@@ -22,8 +22,8 @@ WORLDBANK_API_URL = "https://api.worldbank.org/v2"
 WORLDBANK_API_NAME = "the World Bank API"
 
 # Seconds to wait for a response: a request the API hasn't answered recently
-# can take over 10 seconds
-WORLDBANK_TIMEOUT = 30
+# can take tens of seconds (27s seen)
+WORLDBANK_TIMEOUT = 60
 
 # For a World Bank response in a shape the app can't read
 WB_UNREADABLE_MESSAGE = "The World Bank API sent data the app couldn't read. Try again later."

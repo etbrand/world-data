@@ -411,7 +411,7 @@
         "Description": "'shiny' bindings for IBM's 'Carbon Design System'\n    <https://www.carbondesignsystem.com/>. Wraps the 'Carbon' web components\n    ('@carbon/web-components') as 'shiny' inputs, outputs, and layouts.",
         "License": "MIT + file LICENSE",
         "Copyright": "See the file inst/COPYRIGHTS for the copyright holders and\nlicenses of the bundled Carbon Design System code and fonts.",
-        "URL": "https://github.com/etbrand/carbonite",
+        "URL": "https://etbrand.github.io/carbonite/r/, https://github.com/etbrand/carbonite",
         "BugReports": "https://github.com/etbrand/carbonite/issues",
         "Depends": "R (>= 4.1.0)",
         "Imports": "cli,\nhtmltools (>= 0.5.2),\njsonlite,\nrlang,\nshiny (>= 1.5.0),\nutils",
@@ -422,20 +422,19 @@
         "Config/roxygen2/version": "8.1.1",
         "Author": "Evan Brand [aut, cre, cph],\n  IBM Corp. [cph] (Carbon Design System assets)",
         "Maintainer": "Evan Brand <etbrand@gmail.com>",
-        "Built": "R 4.6.2; ; 2026-12-01 02:11:21 UTC; windows",
+        "Built": "R 4.6.2; ; 2026-12-01 21:49:37 UTC; windows",
         "RemoteType": "github",
-        "RemoteHost": "api.github.com",
-        "RemoteRepo": "carbonite",
         "RemoteUsername": "etbrand",
-        "RemotePkgRef": "etbrand/carbonite/r-shiny",
-        "RemoteRef": "HEAD",
-        "RemoteSha": "ea05c32a072eb0bf615ad90e2bf5764586685545",
+        "RemoteRepo": "carbonite",
         "RemoteSubdir": "r-shiny",
+        "RemoteRef": "HEAD",
+        "RemoteSha": "2797e8fc4652490b09230971a7cdce57a5c6f7a8",
+        "RemoteHost": "api.github.com",
         "GithubHost": "api.github.com",
         "GithubRepo": "carbonite",
         "GithubUsername": "etbrand",
         "GithubRef": "HEAD",
-        "GithubSHA1": "ea05c32a072eb0bf615ad90e2bf5764586685545",
+        "GithubSHA1": "2797e8fc4652490b09230971a7cdce57a5c6f7a8",
         "GithubSubdir": "r-shiny"
       }
     },
@@ -3023,7 +3022,7 @@
       "checksum": "882809517ede0b732aa46fe3849bc25b"
     },
     ".Rprofile": {
-      "checksum": "681fc2013381be5c4453c79c2e4648de"
+      "checksum": "f2b34dafb334e354c228f98a6922efcc"
     },
     "app.R": {
       "checksum": "7bb197f225e475e74f7e24316656bbac"
@@ -3031,8 +3030,11 @@
     "DESCRIPTION": {
       "checksum": "95577cb869fe5cc857ccb87bb801b415"
     },
+    "inst/about.md": {
+      "checksum": "581349979ec28e7acfb4651d86d4b4f7"
+    },
     "inst/content.json": {
-      "checksum": "0d318fe74f26ba5283d700663f5e8cf8"
+      "checksum": "854c9e95b47047a101ba4121a257e18d"
     },
     "R/_disable_autoload.R": {
       "checksum": "46efa21ac010b1654f44896fa919434f"
@@ -3041,7 +3043,7 @@
       "checksum": "0148ad63efc4879f95ed0b858ae84909"
     },
     "R/about.R": {
-      "checksum": "27605171280d2c559ca680a619aa5d87"
+      "checksum": "14d5d3f47a8e2285b92a105ebacef8e3"
     },
     "R/api_countries.R": {
       "checksum": "c266a0c13dbd9a6176f83e124957ca6f"
@@ -3056,7 +3058,7 @@
       "checksum": "20068b91606b42344cce40eb7c0dbd03"
     },
     "R/api_worldbank.R": {
-      "checksum": "d37f54d02a8752413e907bb383fd0dad"
+      "checksum": "0e67e7f9439dc9bb0e23e7bc21ef35ca"
     },
     "R/country_profile.R": {
       "checksum": "ba3b66f237c218e41c360d866eaf54cf"
@@ -3068,19 +3070,19 @@
       "checksum": "ef66677e235bcd358e8868ce7a63b81f"
     },
     "R/indicator_page.R": {
-      "checksum": "fb09f57bd644cbd5829e24c459eaf2c6"
+      "checksum": "d56ea107003703280f413cd9faab336d"
     },
     "R/mod_data_status.R": {
       "checksum": "63f9df33ac911b50bbf6c92fa51e265f"
     },
     "R/mod_economic.R": {
-      "checksum": "0426f08873cfcbd032165e89ec94cb4c"
+      "checksum": "45e84ff618813db63257ac243c5c0a93"
     },
     "R/mod_glance.R": {
       "checksum": "125ed252f0042d2ca6e674e9ee5b50da"
     },
     "R/mod_indicators.R": {
-      "checksum": "a1292ac8fc68e2fd7b8472ff14a8f419"
+      "checksum": "9d20f417c1d19651c2add3c6113ee788"
     },
     "R/mod_social.R": {
       "checksum": "f874bc22a6385916c74a6a8602222a32"
@@ -3107,13 +3109,13 @@
       "checksum": "361478acbc9516ccfb431b406691dfa1"
     },
     "R/ui.R": {
-      "checksum": "648156730ab99d98aa156e628cda219e"
+      "checksum": "9a44b5c50c7c2288c6e9f7150a10dd69"
     },
     "R/utils.R": {
       "checksum": "5da140594253a9dd1b4056a90cf0c178"
     },
     "renv.lock": {
-      "checksum": "e317028a2cc2d2183954b337f5f293b5"
+      "checksum": "4a32afcd65f48a874aa2944f94fc066a"
     },
     "scratch.R": {
       "checksum": "d41d8cd98f00b204e9800998ecf8427e"
@@ -3129,6 +3131,9 @@
     },
     "tests/testthat/setup-cache.R": {
       "checksum": "f50d7c439ba4fe24cbfdacf78a6feac1"
+    },
+    "tests/testthat/test-about.R": {
+      "checksum": "6634f42a229acaaf8eec8580eb96280e"
     },
     "tests/testthat/test-api_countries.R": {
       "checksum": "b74d793f19ca3a4048cad4a3f56638b0"
@@ -3176,7 +3181,7 @@
       "checksum": "502ecf0be431c7cd73e166e4f871069f"
     },
     "www/styles.css": {
-      "checksum": "1651a52e7f60dad4b38250f00fb23181"
+      "checksum": "676821bc80c404aca39d49a5dac3fe00"
     }
   },
   "users": null
