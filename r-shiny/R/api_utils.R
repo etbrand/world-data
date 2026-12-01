@@ -103,7 +103,7 @@ api_error <- function(message, status = NA_integer_) {
 # with contact details
 wikimedia_user_agent <- paste(
   "WorldDataDashboard/0.1",
-  "(https://github.com/etbrand/worlddata; demo app for the carbonite R package)"
+  "(https://github.com/etbrand/world-data; demo app for the carbonite R package)"
 )
 
 # Perform `req` and return the parsed JSON body, or signal a

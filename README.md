@@ -1,4 +1,4 @@
-# worlddata
+# world-data
 
 World Data Dashboard: a demo app for
 [carbonite](https://github.com/etbrand/carbonite), which brings IBM's Carbon

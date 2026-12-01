@@ -5,8 +5,8 @@ Authors@R:
     person("Evan", "Brand", , "etbrand@gmail.com", role = c("aut", "cre"))
 Description: Demo App for the carbonite package
 License: MIT + file LICENSE
-URL: https://github.com/etbrand/worlddata
-BugReports: https://github.com/etbrand/worlddata/issues
+URL: https://github.com/etbrand/world-data
+BugReports: https://github.com/etbrand/world-data/issues
 Depends: 
     R (>= 4.1.0)
 Imports: 

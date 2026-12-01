@@ -3022,7 +3022,7 @@
       "checksum": "1b75c89dd5be4f8c0388d17249166dd7"
     },
     "DESCRIPTION": {
-      "checksum": "95577cb869fe5cc857ccb87bb801b415"
+      "checksum": "d63c71fb0f44bb7c923036444b85fe75"
     },
     "inst/about.md": {
       "checksum": "581349979ec28e7acfb4651d86d4b4f7"
@@ -3043,7 +3043,7 @@
       "checksum": "c266a0c13dbd9a6176f83e124957ca6f"
     },
     "R/api_utils.R": {
-      "checksum": "dcbdfe4df358e7be5111b8d489101190"
+      "checksum": "11593ddafe985093ce043bf86f3e29f5"
     },
     "R/api_wikidata.R": {
       "checksum": "971c4321d49d6d4b241acecb7082885c"

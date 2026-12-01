@@ -11,7 +11,7 @@ from .errors import ApiError
 # with contact details
 WIKIMEDIA_USER_AGENT = (
     "WorldDataDashboard/0.1 "
-    "(https://github.com/etbrand/worlddata; demo app for the carbonite packages)"
+    "(https://github.com/etbrand/world-data; demo app for the carbonite packages)"
 )
 
 # Tests replace this with an httpx.MockTransport; None sends real requests
