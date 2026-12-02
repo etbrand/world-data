@@ -278,7 +278,7 @@ dependencies = [
     { name = "dash" },
 ]
 wheels = [
-    { url = "https://github.com/etbrand/carbonite/releases/download/dev/dash_carbonite-0.1.0-py3-none-any.whl", hash = "sha256:8824108756fc3321df2e848162797dd5a0137fe660578c5769818ffd459739d4" },
+    { url = "https://github.com/etbrand/carbonite/releases/download/dev/dash_carbonite-0.1.0-py3-none-any.whl", hash = "sha256:823db8e346ed3a3b65a635d2ab5413b98cbbe38a54f150ddb984ddbf3979ae61" },
 ]
 
 [package.metadata]

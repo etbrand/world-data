@@ -465,7 +465,7 @@
       "RemoteRepo": "carbonite",
       "RemoteSubdir": "r-shiny",
       "RemoteRef": "HEAD",
-      "RemoteSha": "2797e8fc4652490b09230971a7cdce57a5c6f7a8",
+      "RemoteSha": "8231dd50c47db68b68320c0806ff06e6c87e55a2",
       "RemoteHost": "api.github.com"
     },
     "cli": {

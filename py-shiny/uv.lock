@@ -1214,7 +1214,7 @@ dependencies = [
     { name = "shiny" },
 ]
 wheels = [
-    { url = "https://github.com/etbrand/carbonite/releases/download/dev/shiny_carbonite-0.1.0-py3-none-any.whl", hash = "sha256:79bab7069fa02cf5b2cd564c18c99f7d49e3bc7a8ddc0a68ea0555776f5bc06e" },
+    { url = "https://github.com/etbrand/carbonite/releases/download/dev/shiny_carbonite-0.1.0-py3-none-any.whl", hash = "sha256:4f0df5e6e98fd2c72ec0fe82b499a1ee6b86e679aa265a15ea16ea47e9fb05bb" },
 ]
 
 [package.metadata]

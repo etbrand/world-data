@@ -422,19 +422,19 @@
         "Config/roxygen2/version": "8.1.1",
         "Author": "Evan Brand [aut, cre, cph],\n  IBM Corp. [cph] (Carbon Design System assets)",
         "Maintainer": "Evan Brand <etbrand@gmail.com>",
-        "Built": "R 4.6.2; ; 2026-12-01 21:49:37 UTC; windows",
+        "Built": "R 4.6.2; ; 2026-12-02 03:50:09 UTC; windows",
         "RemoteType": "github",
         "RemoteUsername": "etbrand",
         "RemoteRepo": "carbonite",
         "RemoteSubdir": "r-shiny",
         "RemoteRef": "HEAD",
-        "RemoteSha": "2797e8fc4652490b09230971a7cdce57a5c6f7a8",
+        "RemoteSha": "8231dd50c47db68b68320c0806ff06e6c87e55a2",
         "RemoteHost": "api.github.com",
         "GithubHost": "api.github.com",
         "GithubRepo": "carbonite",
         "GithubUsername": "etbrand",
         "GithubRef": "HEAD",
-        "GithubSHA1": "2797e8fc4652490b09230971a7cdce57a5c6f7a8",
+        "GithubSHA1": "8231dd50c47db68b68320c0806ff06e6c87e55a2",
         "GithubSubdir": "r-shiny"
       }
     },
@@ -3070,7 +3070,7 @@
       "checksum": "63f9df33ac911b50bbf6c92fa51e265f"
     },
     "R/mod_economic.R": {
-      "checksum": "45e84ff618813db63257ac243c5c0a93"
+      "checksum": "204f337b3de5e6e188394c7ae34f28c9"
     },
     "R/mod_glance.R": {
       "checksum": "125ed252f0042d2ca6e674e9ee5b50da"
@@ -3079,16 +3079,16 @@
       "checksum": "9d20f417c1d19651c2add3c6113ee788"
     },
     "R/mod_social.R": {
-      "checksum": "f874bc22a6385916c74a6a8602222a32"
+      "checksum": "e43c1a13938c3be90daaf8239a096b73"
     },
     "R/plots.R": {
-      "checksum": "77389592fd607568f072430521a587c3"
+      "checksum": "9971da651e9cb5dea0a88823520db193"
     },
     "R/plots_economic.R": {
-      "checksum": "f39a4c52193551648c5fcaff3a4f48d5"
+      "checksum": "9f7d9a302fc1b8b9c2369c2d131edeac"
     },
     "R/plots_social.R": {
-      "checksum": "6382ddb268f4dd502b86245a4394bfc9"
+      "checksum": "17bb7968d030ed753bbd80ff4ba04373"
     },
     "R/regions.R": {
       "checksum": "114e4455d804988bf0d17f26d16020c8"
@@ -3109,7 +3109,7 @@
       "checksum": "5da140594253a9dd1b4056a90cf0c178"
     },
     "renv.lock": {
-      "checksum": "995bdc9f445d5a807c1393afac9b0234"
+      "checksum": "f0e8c64d49c5a37db333b2b8f1c173e4"
     },
     "scratch.R": {
       "checksum": "d41d8cd98f00b204e9800998ecf8427e"
@@ -3148,19 +3148,19 @@
       "checksum": "af079226d9d1a2a8b986f691992d873e"
     },
     "tests/testthat/test-economic.R": {
-      "checksum": "dbca3f00d1a82a381103cf837938c5a0"
+      "checksum": "c115b17e58973cacb32f3d4e7e517cdd"
     },
     "tests/testthat/test-glance.R": {
       "checksum": "bd9e24c0c302ae34e18ffefc789975db"
     },
     "tests/testthat/test-plots.R": {
-      "checksum": "ed667870c684570d8086692f335a823b"
+      "checksum": "8936159389becb4b52f0713b9095ca26"
     },
     "tests/testthat/test-regions.R": {
-      "checksum": "e48fdf66d42a70ed65e45f3a1a8910a0"
+      "checksum": "edf3621e7c714440685e28b1eb615229"
     },
     "tests/testthat/test-social.R": {
-      "checksum": "9e91255630a0b30280c2a7186332ed0d"
+      "checksum": "42d410c3187d9be10e26171a27a906c8"
     },
     "tests/testthat/test-table.R": {
       "checksum": "6c95d275a5ba25021ce682458104c908"

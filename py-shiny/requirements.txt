@@ -679,7 +679,7 @@ shiny==1.9.0 \
     #   shinychat
     #   worlddata-py-shiny
 shiny-carbonite @ https://github.com/etbrand/carbonite/releases/download/dev/shiny_carbonite-0.1.0-py3-none-any.whl \
-    --hash=sha256:79bab7069fa02cf5b2cd564c18c99f7d49e3bc7a8ddc0a68ea0555776f5bc06e
+    --hash=sha256:4f0df5e6e98fd2c72ec0fe82b499a1ee6b86e679aa265a15ea16ea47e9fb05bb
     # via worlddata-py-shiny
 shinychat==0.7.2 \
     --hash=sha256:a063b4cb789019f7dd1e897cf67f351915c00e2fc34b957a3824fcaab1c702b0 \
