@@ -163,7 +163,7 @@ def _trend_regions(label: str) -> Callable[[pd.DataFrame, pd.DataFrame], dict]:
 
 def _internet_regions(rs: pd.DataFrame, history: pd.DataFrame) -> dict:
     d = change_since(rs, history)
-    figure = charts.dumbbell_chart(d, "% of population", digits=0)
+    figure = charts.dumbbell_chart(d, "% of population", digits=0, highlight=WORLD)
     years = pd.concat([d["start_year"], d["end_year"]])
     return {"figure": figure, "shown": regions_shown(d["name"]), "years": years, "latest": False, "world": True}
 
@@ -177,7 +177,7 @@ def _gdp_regions(rs: pd.DataFrame, history: pd.DataFrame) -> dict:
 
 def _growth_regions(rs: pd.DataFrame, history: pd.DataFrame) -> dict:
     d = economic.yearly_grid(rs, history, from_year=2005)
-    figure = charts_economic.growth_heatmap(d, "Real GDP growth")
+    figure = charts_economic.growth_heatmap(d, "Real GDP growth", highlight=WORLD_AGGREGATE_NAME)
     return {"figure": figure, "shown": regions_shown(d["name"]), "years": d["year"], "latest": False, "world": True}
 
 

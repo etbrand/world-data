@@ -34,11 +34,19 @@ plot_colors <- list(
 # canvas and defaults to the system sans-serif, not the page's font.
 plot_font_family <- "'IBM Plex Sans', system-ui, -apple-system, sans-serif"
 
+# Animation lengths, in ms (ECharts' defaults: 1000 to draw a chart in, 300
+# to update it): snappier, as every region change redraws the charts. `move`
+# is for bubbles moving to new places (the Comparisons chart), slow enough
+# to follow.
+plot_animation <- list(enter = 400, update = 250, move = 500)
+
 # Every chart's shared setup: text in IBM Plex Sans (labels at label-01
-# size, 12px; tooltips at body-01 size, 14px, see plot_tooltip()) and colors
-# for the current theme (plot_theme_js())
+# size, 12px; tooltips at body-01 size, 14px, see plot_tooltip()), colors
+# for the current theme (plot_theme_js()) and animation lengths
 plot_theme <- function(e) {
   e$x$opts$textStyle <- list(fontFamily = plot_font_family, fontSize = 12)
+  e$x$opts$animationDuration <- plot_animation$enter
+  e$x$opts$animationDurationUpdate <- plot_animation$update
   htmlwidgets::onRender(e, plot_theme_js)
 }
 
@@ -310,7 +318,7 @@ indicator_scatter_chart <- function(data, x_key, y_key, chart_id, labels = FALSE
     series$labelLayout <- list(moveOverlap = "shiftY")
   }
   e$x$opts$series <- list(series)
-  # Slower than the default so the bubbles can be followed to their new place
-  e$x$opts$animationDurationUpdate <- 800
+  # Slower than other updates so the bubbles can be followed to their new place
+  e$x$opts$animationDurationUpdate <- plot_animation$move
   e
 }

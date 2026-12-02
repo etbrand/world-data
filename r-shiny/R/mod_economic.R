@@ -124,7 +124,7 @@ mod_economic_server <- function(id, countries, region = NULL) {
       data = function(rs, h) {
         yearly_grid(rs, h, from_year = 2005, max_countries = Inf)
       },
-      chart = function(d) growth_heatmap(d, "Real GDP growth"),
+      chart = function(d) growth_heatmap(d, "Real GDP growth", highlight = world_aggregate_name),
       rows = function(d) regions_shown(d$name),
       years = function(d) d$year,
       latest = FALSE,

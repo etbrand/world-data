@@ -69,6 +69,10 @@ test_that("a colored trend chart has a colored line and legend entry per region"
   expect_equal(unlist(opts$legend$data), names)
   expect_equal(opts$series[[1]]$lineStyle$color, series_colors[1])
   expect_equal(tail(opts$series, 1)[[1]]$lineStyle$color, highlight_color)
+  # Regions faded under the world, at full strength again when hovered
+  expect_equal(opts$series[[1]]$lineStyle$opacity, colored_line_opacity)
+  expect_equal(opts$series[[1]]$emphasis$lineStyle$opacity, 1)
+  expect_null(tail(opts$series, 1)[[1]]$lineStyle$opacity)
 })
 
 test_that("the GDP treemap's tooltip names what the shares are of", {
@@ -177,4 +181,7 @@ test_that("region bubbles are labelled with their names; country bubbles aren't"
 
   plain <- indicator_scatter_chart(d, "gdp_per_capita", "life_expectancy", chart_id = "c")$x$opts
   expect_null(plain$series[[1]]$label)
+  # Bubbles move to new places more slowly than other charts update
+  expect_equal(plain$animationDurationUpdate, plot_animation$move)
+  expect_equal(plain$animationDuration, plot_animation$enter)
 })

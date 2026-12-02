@@ -253,9 +253,9 @@ tear_js <- function(rows, grid_left, grid_right) {
 
 # A grey dot for each country's early value and a blue dot for its latest,
 # joined by a line. `data` comes from change_since(), sorted by the latest
-# value. `extremes` and `median` as for lollipop_chart(); `median` is of
-# the latest values.
-dumbbell_chart <- function(data, label, digits = 0, extremes = NULL, median = NULL) {
+# value. `highlight`, `extremes` and `median` as for lollipop_chart();
+# `median` is of the latest values.
+dumbbell_chart <- function(data, label, digits = 0, highlight = NULL, extremes = NULL, median = NULL) {
   # "Around 2000", or the year itself when every start value is from it
   # (e.g. the regional figures, which start in 2005)
   start_name <- if (length(unique(data$start_year)) == 1) as.character(data$start_year[1]) else "Around 2000"
@@ -291,7 +291,14 @@ dumbbell_chart <- function(data, label, digits = 0, extremes = NULL, median = NU
     data = list(start_name, "Latest"),
     textStyle = list(color = plot_colors$text)
   )
-  latest <- list(type = "scatter", name = "Latest", data = lapply(countries, point, "end"),
+  # Rows named in `highlight` get a different color for their latest
+  # value, as in lollipop_chart() (the legend keeps the series' color)
+  latest_points <- lapply(countries, function(i) {
+    p <- point(i, "end")
+    if (rows$name[i] %in% highlight) p$itemStyle <- list(color = highlight_color)
+    p
+  })
+  latest <- list(type = "scatter", name = "Latest", data = latest_points,
                  symbolSize = 9, z = 4, itemStyle = list(color = plot_colors$bar))
   latest$markLine <- median_line(median, digits)
   e$x$opts$series <- list(
@@ -350,12 +357,17 @@ histogram_chart <- function(bins, label) {
 
 # Trend lines -------------------------------------------------------------------
 
+# Opacity of the colored lines (e.g. the regions), under the full-strength
+# reference line (the world)
+colored_line_opacity <- 0.5
+
 # A faint line per country and the regional median in blue. `trends` comes
 # from yearly_trends(). Hover a line to see which country it is.
 #
 # With `colors` (one per line, e.g. for the seven regions from
-# region_trends()), each line gets its own color and a legend entry, and
-# the reference line, named `reference`, is drawn in highlight_color.
+# region_trends()), each line gets its own color and a legend entry, faded
+# (colored_line_opacity) so the reference line, named `reference`, stands
+# out over them in highlight_color; hovering a line brings it back.
 trend_chart <- function(trends, label, digits = 1, reference = "Regional median", colors = NULL) {
   colored <- !is.null(colors)
   reference_color <- if (colored) highlight_color else plot_colors$bar
@@ -382,7 +394,11 @@ trend_chart <- function(trends, label, digits = 1, reference = "Regional median"
         data = line_points(countries[[name]]),
         # The series color shows in the legend and tooltip marker
         itemStyle = list(color = color, opacity = 0),
-        lineStyle = if (colored) list(width = 2, color = color) else list(width = 1, color = color, opacity = 0.5),
+        lineStyle = if (colored) {
+          list(width = 1.5, color = color, opacity = colored_line_opacity)
+        } else {
+          list(width = 1, color = color, opacity = 0.5)
+        },
         emphasis = list(
           focus = "series",
           lineStyle = list(width = if (colored) 3 else 2, color = hover_color, opacity = 1),

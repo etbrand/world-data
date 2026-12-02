@@ -129,11 +129,14 @@ def _pct(x: float) -> str:
     return f"{'+' if x > 0 else ''}{x:,.1f}%"
 
 
-def growth_heatmap(grid: pd.DataFrame, label: str, extremes: Optional[int] = None) -> dict[str, Any]:
+def growth_heatmap(
+    grid: pd.DataFrame, label: str, extremes: Optional[int] = None, highlight: Optional[str] = None
+) -> dict[str, Any]:
     """A cell per country and year, colored by its range of growth. `grid`
     comes from yearly_grid(); countries are rows, ranked by their compounded
     average yearly growth (growth_ranking()), fastest at the top.
-    `extremes`: show only the fastest and slowest few."""
+    `extremes`: show only the fastest and slowest few. `highlight`: a row
+    (e.g. the world) to draw a border around."""
     ranking = growth_ranking(grid)
     rows = split_rows(ranking, extremes)
     names = rows["name"].tolist()
@@ -190,6 +193,24 @@ def growth_heatmap(grid: pd.DataFrame, label: str, extremes: Optional[int] = Non
         annotations=list(headings),
         shapes=tear_shapes(rows),
     )
+    if highlight in names and years:
+        # Positioned in cells: years on x, the row's index on the category y
+        # axis, half a cell beyond each edge
+        row = names.index(highlight)
+        layout["shapes"].append(
+            {
+                "type": "rect",
+                "xref": "x",
+                "yref": "y",
+                "x0": years[0] - 0.5,
+                "x1": years[-1] + 0.5,
+                "y0": row - 0.5,
+                "y1": row + 0.5,
+                "line": {"color": HIGHLIGHT_COLOR, "width": 2},
+                "fillcolor": "rgba(0, 0, 0, 0)",
+                "layer": "above",
+            }
+        )
     data_traces: list[dict[str, Any]] = [
         {
             "type": "heatmap",

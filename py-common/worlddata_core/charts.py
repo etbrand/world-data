@@ -262,13 +262,13 @@ def lollipop_chart(
     values = shown["value"].astype(float).tolist()
 
     y_axis, headings = split_axis(rows)
+    x_range = nice_range(values + ([median] if median is not None else []))
     layout = base_layout(rows_chart_height(len(rows)))
     layout.update(
         # Room above the plot for the median line's label
         margin={"l": 8, "r": 24, "t": 16 if median is None else 32, "b": 48},
-        xaxis=value_axis(label, range=nice_range(values + ([median] if median is not None else []))),
+        xaxis=value_axis(label, range=x_range),
         yaxis=y_axis,
-        bargap=0,
         annotations=list(headings),
         shapes=[],
     )
@@ -281,16 +281,22 @@ def lollipop_chart(
 
     names = shown["name"].tolist()
     years = [int(y) for y in shown["year"]]
+    # Stems: one line trace, from the left edge of the plot (the axis range
+    # starts above 0) to each value, separated by gaps. Not thin bars:
+    # Plotly snaps a bar's edges to whole pixels, so bars on rows that fall
+    # between pixels came out 2 or 3px thick.
+    stem_x: list = []
+    stem_y: list = []
+    for name, value in zip(names, values):
+        stem_x += [x_range[0], value, None]
+        stem_y += [name, name, None]
     data_traces = [
-        # Stems: thin bars, from the left edge of the plot (the axis range
-        # starts above 0)
         {
-            "type": "bar",
-            "orientation": "h",
-            "x": values,
-            "y": names,
-            "width": 2 / ROW_LAYOUT["row_height"],
-            "marker": {"color": SOCIAL_MUTED},
+            "type": "scatter",
+            "mode": "lines",
+            "x": stem_x,
+            "y": stem_y,
+            "line": {"color": SOCIAL_MUTED, "width": 2},
             "hoverinfo": "skip",
         },
         {
@@ -348,13 +354,14 @@ def dumbbell_chart(
     data: pd.DataFrame,
     label: str,
     digits: int = 0,
+    highlight: Iterable[str] = (),
     extremes: Optional[int] = None,
     median: Optional[float] = None,
 ) -> dict[str, Any]:
     """A grey dot for each country's early value and a blue dot for its
     latest, joined by a line. `data` comes from change_since(), sorted by the
-    latest value. `extremes` and `median` as for lollipop_chart(); `median`
-    is of the latest values."""
+    latest value. `highlight`, `extremes` and `median` as for
+    lollipop_chart(); `median` is of the latest values."""
     # "Around 2000", or the year itself when every start value is from it
     start_years = {int(y) for y in data["start_year"]}
     start_name = str(next(iter(start_years))) if len(start_years) == 1 else "Around 2000"
@@ -408,18 +415,30 @@ def dumbbell_chart(
             "cliponaxis": False,
             "hovertemplate": hover,
         },
-        {
-            "type": "scatter",
-            "mode": "markers",
-            "name": "Latest",
-            "x": ends,
-            "y": names,
-            "customdata": custom,
-            "marker": {"size": 9, "color": PLOT_COLORS["bar"]},
-            "cliponaxis": False,
-            "hovertemplate": hover,
-        },
     ]
+    # The latest values; those of rows named in `highlight` in a trace of
+    # their own, in another color (in one trace with mixed colors, the
+    # legend could show either), toggled with the rest from the legend
+    highlight = set(highlight)
+    for is_highlighted in (False, True):
+        keep = [(n in highlight) == is_highlighted for n in names]
+        if not any(keep):
+            continue
+        data_traces.append(
+            {
+                "type": "scatter",
+                "mode": "markers",
+                "name": "Latest",
+                "legendgroup": "latest",
+                "showlegend": not is_highlighted,
+                "x": [v for v, k in zip(ends, keep) if k],
+                "y": [v for v, k in zip(names, keep) if k],
+                "customdata": [v for v, k in zip(custom, keep) if k],
+                "marker": {"size": 9, "color": HIGHLIGHT_COLOR if is_highlighted else PLOT_COLORS["bar"]},
+                "cliponaxis": False,
+                "hovertemplate": hover,
+            }
+        )
     return {"data": data_traces, "layout": layout}
 
 
@@ -492,6 +511,11 @@ def histogram_chart(bins: pd.DataFrame, label: str) -> dict[str, Any]:
 # Trend lines ----------------------------------------------------------------------
 
 
+# Opacity of the colored lines (e.g. the regions), under the full-strength
+# reference line (the world), as in R
+COLORED_LINE_OPACITY = 0.5
+
+
 def trend_chart(
     trends: dict, label: str, digits: int = 1, reference: str = "Regional median", colors: Optional[list[str]] = None
 ) -> dict[str, Any]:
@@ -500,14 +524,15 @@ def trend_chart(
 
     With `colors` (one per line, e.g. for the seven regions from
     regions.region_trends()), each line gets its own color and a legend entry
-    below the chart, and the reference line, named `reference`, is drawn in
-    HIGHLIGHT_COLOR."""
+    below the chart, faded (COLORED_LINE_OPACITY) so the reference line,
+    named `reference`, stands out over them in HIGHLIGHT_COLOR. (R's chart
+    also brings a hovered line back; Plotly can't restyle on hover.)"""
     series, median = trends["series"], trends["median"]
     colored = colors is not None
     hover = f"<b>%{{fullData.name}}</b><br>%{{x}}: %{{y:.{digits}f}}<extra></extra>"
     data_traces = []
     for i, (name, d) in enumerate(series.groupby("name", sort=False)):
-        line = {"color": colors[i % len(colors)], "width": 2} if colored else {"color": SOCIAL_MUTED, "width": 1}
+        line = {"color": colors[i % len(colors)], "width": 1.5} if colored else {"color": SOCIAL_MUTED, "width": 1}
         data_traces.append(
             {
                 "type": "scatter",
@@ -516,7 +541,7 @@ def trend_chart(
                 "x": d["year"].tolist(),
                 "y": d["value"].astype(float).tolist(),
                 "line": line,
-                "opacity": 1 if colored else 0.5,
+                "opacity": COLORED_LINE_OPACITY if colored else 0.5,
                 "showlegend": colored,
                 "hovertemplate": hover,
             }

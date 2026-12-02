@@ -53,6 +53,13 @@ test_that("language_cloud builds a word cloud series", {
   expect_length(opts$series[[1]]$data, 3)
 })
 
+test_that("every chart gets the app's animation lengths", {
+  opts <- language_cloud(countries)$x$opts
+
+  expect_equal(opts$animationDuration, plot_animation$enter)
+  expect_equal(opts$animationDurationUpdate, plot_animation$update)
+})
+
 # Theme colors --------------------------------------------------------------------
 
 test_that("chart colors are theme references, resolved when the chart renders", {

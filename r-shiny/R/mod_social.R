@@ -131,7 +131,9 @@ mod_social_server <- function(id, countries, region = NULL) {
     )
     specs$internet$regions <- list(
       data = function(rs, h) change_since(rs, h),
-      chart = function(d) dumbbell_chart(d, "% of population", digits = 0),
+      chart = function(d) {
+        dumbbell_chart(d, "% of population", digits = 0, highlight = world_aggregate_name)
+      },
       rows = function(d) regions_shown(d$name),
       years = function(d) c(d$start_year, d$end_year),
       latest = FALSE,

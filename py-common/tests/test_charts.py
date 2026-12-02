@@ -70,7 +70,12 @@ def test_the_split_lollipop_has_dots_stems_headings_a_median_line_and_fits_its_r
     stems, dots = figure["data"]
 
     assert layout["height"] == rows_chart_height(24)
-    assert len(dots["x"]) == 20 and len(stems["x"]) == 20
+    assert len(dots["x"]) == 20
+    # Stems: one line per shown row, from the plot's left edge to the value
+    # (lines, not bars, so each is the same thickness)
+    assert stems["mode"] == "lines" and stems["line"]["width"] == 2
+    assert stems["x"][:3] == [layout["xaxis"]["range"][0], dots["x"][0], None]
+    assert len(stems["x"]) == 3 * 20 and stems["y"][::3] == dots["y"]
     assert dots["customdata"][0] == 2024
     # Headings are annotations in the primary text color, not tick labels
     headings = [a for a in layout["annotations"] if a["text"] in ("<b>Lowest</b>", "<b>Highest</b>")]
@@ -130,7 +135,7 @@ def test_captions_say_whats_shown():
 
 # The other Social charts ----------------------------------------------------------------
 
-from worlddata_core.charts import dumbbell_chart, histogram_chart, spread_band_chart, trend_chart  # noqa: E402
+from worlddata_core.charts import COLORED_LINE_OPACITY, dumbbell_chart, histogram_chart, spread_band_chart, trend_chart  # noqa: E402
 from worlddata_core.economic import yearly_spread  # noqa: E402
 from worlddata_core.pages import social_chart  # noqa: E402
 from worlddata_core.social import binned_latest, change_since, trend_or_spread, yearly_trends  # noqa: E402
@@ -192,6 +197,17 @@ def test_the_dumbbell_joins_each_countrys_two_values_with_a_legend():
     assert figure["layout"]["showlegend"] is True
 
 
+def test_the_dumbbell_highlights_rows_in_their_own_trace():
+    d = change_since(COUNTRIES, HISTORY)
+    name = d["name"].iloc[0]
+    _, _, latest, highlighted = dumbbell_chart(d, "%", highlight=[name])["data"]
+    assert highlighted["y"] == [name] and name not in latest["y"]
+    assert highlighted["marker"]["color"] == HIGHLIGHT_COLOR
+    # One legend entry for both, toggled together
+    assert latest["showlegend"] and not highlighted["showlegend"]
+    assert latest["legendgroup"] == highlighted["legendgroup"]
+
+
 def test_the_histogram_lists_the_first_10_countries_of_a_bin():
     bins = pd.DataFrame({"label": ["1.0–1.5"], "count": [12], "countries": [", ".join(f"C{i}" for i in range(12))]})
     tip = histogram_chart(bins, "Births per woman")["data"][0]["customdata"][0]
@@ -201,6 +217,15 @@ def test_the_histogram_lists_the_first_10_countries_of_a_bin():
 def test_trend_and_band_charts_are_plain_json():
     trends = yearly_trends(COUNTRIES, HISTORY, min_countries=2)
     json.dumps(trend_chart(trends, "%"), allow_nan=False)
+
+
+def test_a_colored_trend_chart_fades_its_lines_under_the_reference():
+    trends = yearly_trends(COUNTRIES, HISTORY, min_countries=2)
+    lines = trend_chart(trends, "%", reference="World", colors=["#a", "#b"])["data"]
+    *colored, world = lines
+    assert all(t["opacity"] == COLORED_LINE_OPACITY and t["showlegend"] for t in colored)
+    assert world["name"] == "World" and "opacity" not in world
+    assert world["line"] == {"color": HIGHLIGHT_COLOR, "width": 3}
     band = spread_band_chart(yearly_spread(COUNTRIES, HISTORY, min_countries=2)["spread"], "%")
     json.dumps(band, allow_nan=False)
     assert band["data"][1]["fill"] == "tonexty"

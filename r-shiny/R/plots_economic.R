@@ -160,7 +160,7 @@ growth_pieces <- list(
 # yearly_grid(); countries are rows, ranked by their compounded average
 # yearly growth (growth_ranking()), fastest at the top. `extremes`: as for
 # lollipop_chart(), show only the fastest and slowest few.
-growth_heatmap <- function(grid, label, extremes = NULL) {
+growth_heatmap <- function(grid, label, extremes = NULL, highlight = NULL) {
   ranking <- growth_ranking(grid)
   rows <- split_rows(ranking, extremes)
   names <- rows$name
@@ -223,7 +223,51 @@ growth_heatmap <- function(grid, label, extremes = NULL) {
     emphasis = list(itemStyle = list(borderColor = highlight_color, borderWidth = 1))
   ))
   e <- htmlwidgets::onRender(e, resize_to_rows_js(length(names), extra = legend_height))
+  # A border around the row named in `highlight` (e.g. the world)
+  row <- if (length(highlight)) match(highlight[1], names) else NA
+  if (!is.na(row)) {
+    e <- htmlwidgets::onRender(e, highlight_row_js(row - 1, length(years)))
+  }
   add_tear(e, rows)
+}
+
+# A border around a heatmap's row `row` (from 0, bottom up) across its
+# `n_years` cells, in highlight_color. Drawn after rendering, in pixels:
+# a markArea on category axes runs from the first cell's centre to the
+# last's, and rounds fractional positions, so it can't frame whole cells.
+highlight_row_js <- function(row, n_years) {
+  sprintf(
+    "function(el) {
+      const chart = echarts.getInstanceByDom(el);
+      if (!chart) return;
+      let drawn = '';
+      const draw = () => {
+        const x = i => chart.convertToPixel({ xAxisIndex: 0 }, i);
+        const y = i => chart.convertToPixel({ yAxisIndex: 0 }, i);
+        const row = %d, last = %d - 1;
+        // Half a cell: from the distance between neighboring cells
+        const half_w = last > 0 ? Math.abs(x(last) - x(0)) / last / 2 : null;
+        const next = row > 0 ? row - 1 : row + 1;
+        const half_h = Math.abs(y(next) - y(row)) / 2;
+        if (!half_w || !half_h || isNaN(half_w + half_h)) return;
+        const shape = { x: Math.min(x(0), x(last)) - half_w, y: y(row) - half_h,
+                        width: Math.abs(x(last) - x(0)) + 2 * half_w, height: 2 * half_h };
+        const css = getComputedStyle(document.documentElement);
+        const color = css.getPropertyValue('--cds-text-primary').trim() || '#161616';
+        const key = [shape.x, shape.y, shape.width, shape.height, color].map(String).join();
+        if (key === drawn) return;
+        drawn = key;
+        chart.setOption({ graphic: [
+          { id: 'highlight-row', type: 'rect', silent: true, z: 100, shape: shape,
+            style: { fill: null, stroke: color, lineWidth: 2 } }
+        ] });
+      };
+      setTimeout(draw, 0);
+      new ResizeObserver(() => setTimeout(draw, 50)).observe(el);
+      window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { drawn = ''; setTimeout(draw, 50); });
+    }",
+    row, n_years
+  )
 }
 
 # Ranked bars -------------------------------------------------------------------

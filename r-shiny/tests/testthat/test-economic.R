@@ -135,6 +135,14 @@ test_that("growth_heatmap has a cell per country and year, fastest growth at the
   expect_equal(cell$total, 340)
   expect_match(render_hook(e, "el.style.height"), sprintf("'%dpx'", rows_chart_height(3, extra = 32)), fixed = TRUE)
   expect_null(render_hook(e, "tear-gap"))
+  expect_null(render_hook(e, "highlight-row"))
+})
+
+test_that("growth_heatmap draws a border around the highlighted row", {
+  grid <- yearly_grid(countries, history, from_year = 2000)
+  e <- growth_heatmap(grid, "Growth", highlight = "Aland")
+  # Aland: row 1 from the bottom (zero-based), across 21 years
+  expect_match(render_hook(e, "highlight-row"), "const row = 1, last = 21 - 1;", fixed = TRUE)
 })
 
 test_that("a long growth heatmap shows only the highest and lowest, with a tear", {

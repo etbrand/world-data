@@ -2,6 +2,7 @@ import json
 
 import pandas as pd
 
+from worlddata_core.charts import HIGHLIGHT_COLOR
 from worlddata_core.charts_economic import (
     GROWTH_PIECES,
     TREEMAP_BLUES,
@@ -89,6 +90,18 @@ def test_the_growth_heatmap_ranks_rows_and_splits_long_rankings():
     # The legend: a trace per range
     assert [t["name"] for t in figure["data"][1:]] == [p["label"] for p in GROWTH_PIECES]
     json.dumps(figure, allow_nan=False)
+
+
+def test_the_growth_heatmap_draws_a_border_around_the_highlighted_row():
+    grid = pd.DataFrame({"name": ["A", "A", "World", "World", "B", "B"], "year": [2020, 2021] * 3, "value": [1.0, 1.0, 2.0, 2.0, 3.0, 3.0]})
+    figure = growth_heatmap(grid, "Growth", highlight="World")
+    row = figure["data"][0]["y"].index("World")
+    border = figure["layout"]["shapes"][-1]
+    assert (border["x0"], border["x1"]) == (2019.5, 2021.5)
+    assert (border["y0"], border["y1"]) == (row - 0.5, row + 0.5)
+    assert border["line"]["color"] == HIGHLIGHT_COLOR and border["layer"] == "above"
+    # No border without a highlighted row
+    assert growth_heatmap(grid, "Growth")["layout"]["shapes"] == []
 
 
 def test_ranked_bars_have_a_median_line_and_fit_their_rows():

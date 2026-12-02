@@ -142,6 +142,14 @@ test_that("the dumbbell chart joins each country's two values", {
   expect_equal(opts$series[[4]]$data[[1]]$value[[1]], d$end[1])
 })
 
+test_that("the dumbbell chart highlights the latest value of named rows", {
+  d <- change_since(countries, history)
+  latest <- dumbbell_chart(d, "% of population", highlight = d$name[1])$x$opts$series[[4]]$data
+  names <- vapply(latest, `[[`, "", "name")
+  expect_equal(latest[[which(names == d$name[1])]]$itemStyle$color, highlight_color)
+  expect_null(latest[[which(names != d$name[1])[1]]]$itemStyle)
+})
+
 test_that("the histogram labels bins and lists their countries", {
   bins <- data.frame(from = c(1, 1.5), to = c(1.5, 2), label = c("1–1.5", "1.5–2"),
                      count = c(12L, 0L), countries = c(paste("C", 1:12, collapse = ", "), ""))
